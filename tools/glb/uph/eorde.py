@@ -67,7 +67,7 @@ def seat_unit(U, L, x0, x1, recliner=False, P=7.0, yaw=0.0):
     yf = -.5 + (.035 if recliner else 0)
     U.rbox(x0 + .002, x1 - .002, yf, .5, ZF, ZB, L['F'], r=.02, name='base')
     if recliner:   # panel footrest tertutup (garis pisah terlihat)
-        U.rbox(x0 + .012, x1 - .012, -.5, yf - .003, ZF + .05, ZB - .015, L['F'], r=.012, name='footrest')
+        U.rbox(x0 + .012, x1 - .012, -.5, yf + .004, ZF + .05, ZB - .015, L['F'], r=.012, name='footrest')   # C123: menempel ke badan (dulu celah 3 mm)
     ys = B.back_front_y(ZS - .03, ZS - .04, ZR + .045, .315, .10, .30) + .004
     B.box_cushion(U, x0 + .006, x1 - .006, -.5 + .006, ys, ZB - .004, ZS, L['K'], P=P, bend=15, face=.03, start=.8, keep=.15,
                   seam=.012, dep=.002, name='seatpad')

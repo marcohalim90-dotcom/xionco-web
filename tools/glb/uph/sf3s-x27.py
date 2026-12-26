@@ -20,8 +20,8 @@ def build(U):
     for sx in (-1, 1):
         x = sx * xo
         for y in (yf, yb):
-            U.bar((x, y, 0), (x, y, zr + t / 2), t, S)                       # tiang
-        U.bar((x, yf, zr), (x, yb, zr), t, S)                                 # rel atas samping
+            U.bar((x, y, 0), (x, y, zr + t / 2 - .003), t, S)                # tiang (puncak di dalam rel atas)
+        U.bar((x, yf - t / 2 + .001, zr), (x, yb + t / 2 - .001, zr), t, S)   # rel atas samping (C123: menutup puncak tiang, dulu berhenti di sumbu → melayang)
         U.bar((x, yf, zp - t / 2), (x, yb, zp - t / 2), t, S)                 # rel bawah samping
     for y in (yf, yb):
         U.bar((-xo, y, zp - t / 2), (xo, y, zp - t / 2), t, S)                # rel depan / belakang

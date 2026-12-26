@@ -30,11 +30,13 @@ def build(U):
     U.rbox(-xi, xi, D / 2 - .04, D / 2, za - .05, za - .005, WD, r=r, name='backrail')             # rel sandaran
     for y in (-D / 2 + .025, D / 2 - .025 - t):                                                     # kaki tengah (masuk 2,5 cm)
         U.rbox(-t / 2, t / 2, y, y + t, 0, zr0, WD, r=r, name='leg')
-    U.rbox(-xi, xi, -D / 2 + t, D / 2 - .045, zr1 - .03, zr1 - .012, WD, r=.002, name='slats')     # papan alas (tersembunyi)
+    U.rbox(-xi + .006, xi - .006, -D / 2 + t, D / 2 - .045, zr1 - .03, zr1 + .003, WD, r=.002, name='slats')     # papan alas (tersembunyi; C123: bantal menapak)
     # bantal
     tb, lean = .17, .14
-    zbk, ztk, yrear = zs - .03, H + .011, D / 2 - .016
-    ys = B.back_front_y(zs - .04, zbk, ztk, yrear, tb, lean) + .004
+    # C123: bantal duduk sedalam rangka (sampai rel belakang) dan bantal sandaran BERDIRI di atas bantal duduk (tenggelam 1,2 cm),
+    # bersandar ke rel sandaran — seperti foto 01/02. Dulu dudukan berhenti di depan sandaran dan sandaran menggantung 17 cm di atas alas.
+    zbk, ztk, yrear = zs - .012, H + .011, D / 2 - .005
+    ys = D / 2 - .047
     g = .003
     B.box_cushion(U, -xi + .004, xi - .004, -D / 2 + .012, ys, zr1, zs, F, P=5, bend=3, face=.03, start=.82, keep=.3, name='seat')
     for sx, P, yaw in ((-1, 4.7, 0.0), (1, 5.3, -1.5)):            # variasi: pressure & putar sedikit per bantal

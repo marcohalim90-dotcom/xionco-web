@@ -40,9 +40,31 @@ def build(U):
     for sx in (-1, 1):
         lg = H.frustum(U, (sx * .148, 0, zt + .01), (sx * .207, 0, -.006), .19, .24, WD, ta2=.045, tb2=.045, r=.004, name='leg')
         H.clamp_floor(lg)
-    # palang tembus + pasak
+        import bmesh as _bm                     # C123: titik tepat di muka bawah dudukan (kaki masuk 1 cm ke dudukan)
+        b2 = _bm.new(); b2.from_mesh(lg.data)
+        _bm.ops.bisect_plane(b2, geom=b2.verts[:] + b2.edges[:] + b2.faces[:], plane_co=(0, 0, zt), plane_no=(0, 0, 1))
+        b2.to_mesh(lg.data); b2.free(); lg.data.update()
+    # palang tembus + pasak (C123: palang dipotong tepat di muka kaki dan pasak menekan muka luar kaki — dulu pasak 1 cm
+    # dari kaki dan palang tanpa titik di muka kaki, terbaca lepas)
+    import bmesh, mathutils
     zc = .15
-    U.rbox(-.236, .236, -.015, .015, zc - .018, zc + .018, WD, r=.003, name='stretcher')
+    a, b = mathutils.Vector((.148, 0, zt + .01)), mathutils.Vector((.207, 0, -.006))
+    d = (b - a).normalized(); p = mathutils.Vector((-d.z, 0, d.x))          # normal muka luar kaki kanan (keluar & naik)
+    ang = math.atan2(d.x, -d.z)                                              # kemiringan kaki dari tegak
+    st = U.rbox(-.236, .236, -.015, .015, zc - .018, zc + .018, WD, r=.003, name='stretcher')
+    bm = bmesh.new(); bm.from_mesh(st.data)
     for sx in (-1, 1):
-        x = sx * .222
-        U.rbox(x - .005, x + .005, -.009, .009, zc - .034, zc + .034, WD, r=.0015, name='peg')
+        for e in (-.0225, .0225):                                            # muka dalam & luar kaki (tebal 4,5 cm)
+            co = a + p * e; co.x *= sx
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=co, plane_no=(p.x * sx, 0, p.z))
+    bm.to_mesh(st.data); bm.free(); st.data.update()
+    for sx in (-1, 1):
+        # muka luar kaki pada z = zc
+        o = a + p * .0225; xo = o.x + (o.z - zc) * p.z / p.x
+        pg = U.rbox(-.005, .005, -.009, .009, -.034, .034, WD, r=.0015, name='peg')
+        bm = bmesh.new(); bm.from_mesh(pg.data)
+        for z in (-.018, .018):                                              # titik tepat di muka atas & bawah palang
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, 0, z), plane_no=(0, 0, 1))
+        bm.to_mesh(pg.data); bm.free()
+        m = mathutils.Matrix.Translation((sx * (xo + .0045), 0, zc)) @ mathutils.Matrix.Rotation(-sx * ang, 4, 'Y')
+        pg.data.transform(m); pg.data.update()

@@ -646,7 +646,7 @@ def void_series_cloud_g1():
     o = lathe(prof, 'v brass', 48, c=(0, 0, 0))
     for v in o.data.vertices: v.co.y = v.co.y * (.055 / .06) + yc
     for z in (-.001, .3551): cyl(.022, z, z + .002, 'led', c=(0, yc), seg=32)
-    box(.025, .012, .05, (0, -.006, .1775), 'brass dark', .001)
+    box(.025, .024, .05, (0, -.012, .1775), 'brass dark', .001)   # C123: braket dinding sampai punggung badan (dulu berhenti 8 mm di belakangnya)
 _mb = []
 def MARBLE():   # material marmer hijau dari model B9 (tekstur sama)
     if _mb: return _mb[0]
