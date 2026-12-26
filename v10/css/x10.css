@@ -1,0 +1,1285 @@
+/* ==========================================================================
+   Maison XIONCO v10 — lapisan di atas v5.css (19 Des 2026, revisi pemilik)
+   Pemilik: "buat v10. di mana di sana adalah v5, yang memiliki tabel box sebelah kanan seperti v9, jadi sebagian
+   tampilan rinciannya yang di kotak kanan di pisah dua. dari produk juga customize." Revisi: "seharusnya ada dua box,
+   kanan dan kiri. kanan hanya menjadi extension kiri. utama tetap kiri, sama seperti versi2 sebelumnya." ·
+   "nav bar dan setting itu pisah" · ukuran huruf tidak diubah.
+   Revisi 5: "navbar ganti dengan text dan taro di paling atas" · alat panggung di tempat navigasi dulu · "buy pada overview
+   seharusnya memiliki kotak terpisah daripada overview, dan di kanan bawah" · foto di bawah Collection · Advance di kanan
+   panel kiri · "tulisan pada variant warna semua capital. saat di select, boxnya dibuat lebih terang, bukan hightligh saja."
+   Rangka, warna, huruf, ukuran huruf dan tabel tetap v5. Yang berubah:
+   1. Tema terang: warna huruf dari v9
+   2. Navigasi teks di bar atas; bar alat panggung di dasar layar
+   3. Kolom kanan (≥ 1200 px): kotak bawah = rincian bawah v5 + Beli / Quote; di halaman produk kotak atas = Overview · Reviews · Related
+   4. Di bawah 1200 px (dua kolom seperti v5): rincian masuk dasar panel kiri / kotak deskripsi
+   5. Checkout: tampilan v9 (permukaan, garis, sudut, isian, tombol); huruf tetap v5
+   6. Ponsel
+   7. Pilihan varian warna: huruf kapital, kotak terpilih lebih terang
+   ========================================================================== */
+
+/* 1 ------------------------------------------------ tema terang: warna huruf v9 (v9/css/f8.css) */
+html[data-theme="light"] { --t-d: #1c1814; --t-d2: #4e453b; --t-d3: #5c5247; --gold-hi: #6e521c; }
+
+:root { --xr-w: clamp(320px, 25vw, 380px); --rail-w: 48px; }
+/* GPT 20 Des (C.9–C.10, pemilik: "saat layar mengecil sedikit semua tampilan langsung berubah.. ada yang hilang ada yang
+   mengecil. box kanan ga ada dll.."): satu susunan untuk semua lebar ≥ 761 px; yang berubah hanya pembagian ruang.
+   ≥ 1100 px: tiga kolom terbuka. Panel kiri dan kotak kanan menyempit perlahan sampai kiri 320 · kanan 300 di 1100 px
+   (sama persis dengan ukuran lama di 1240 px, jadi tidak ada lompatan). 761–1099 px: kotak kanan dilipat (rel Info 48 px,
+   laci), harga + Beli di dok di bawah panggung; panel kiri 280 → 320 px (GPT menyebut 248–280; 248 memotong GRAPHITE,
+   HEIGHT dan nama bahan, jadi diambil 280 sebagai batas bawah). */
+@media (min-width: 1100px) and (max-width: 1239.98px) {
+  :root { --panel-w: calc(320px + (100vw - 1100px) * .55); --xr-w: calc(300px + (100vw - 1100px) * .143); }
+}
+@media (min-width: 761px) and (max-width: 1099.98px) {
+  :root { --panel-w: calc(280px + (100vw - 761px) * .118); --xr-w: 320px; }   /* 280 di 761 → 320 di 1099 (= 1100), tanpa lompatan */
+}
+
+/* 2 ------------------------------------------------ navigasi teks di bar atas, bar alat panggung di dasar layar */
+.xbar {
+  position: fixed; z-index: 40; left: var(--xbl, var(--edge)); right: var(--xbr, var(--edge)); bottom: var(--edge);
+  display: flex; justify-content: center; align-items: flex-end; pointer-events: none;
+}
+.xbar > * { pointer-events: auto; }
+.recenter { display: none !important; }   /* tombol kembali-ke-awal v5 diganti Atur ulang di bar alat */
+
+/* navigasi: rel v5 yang sama (tautan, More, garis emas halaman aktif) di bar atas, di antara logo dan Konsultasi.
+   Ikon disembunyikan; nama menu memakai huruf label rel v5 (--fs-h, --ls-h) dan selalu tampil. */
+@media (min-width: 761px) {
+  .top #rail, .top #rail.is-open {
+    position: relative; left: auto; right: auto; top: auto; bottom: auto; z-index: auto; transform: none; width: auto; height: auto;
+    display: flex; align-items: center; flex: none; margin: 0 auto; padding: 0; overflow: visible; transition: none;
+    background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .top .rail__hover { display: none; }
+  .top .rail__group { display: flex; align-items: center; gap: 0 var(--nav-gap, 26px); padding: 0; }
+  .top .rail__group + .rail__group { margin-left: var(--nav-gap, 26px); border: 0; }
+  .top .rail__item, .top button.rail__item { width: auto; height: 44px; padding: 0; gap: 0; }
+  .top .rail__item svg { display: none; }
+  .top .rail__item::before { display: none; }
+  .top .rail__label, .top .rail.is-open .rail__label { padding-top: 2px; opacity: 1; transform: none; transition: none; letter-spacing: var(--nav-ls, var(--ls-h)); }
+  /* garis halaman aktif dan sorot: garis tipis emas di bawah nama, seperti tautan Konsultasi v5 */
+  .top .rail__item::after { left: 0; right: 0; top: auto; bottom: 9px; width: auto; height: 1px; background: var(--gold); box-shadow: none; transform: scaleX(0); transform-origin: left; transition: transform .4s var(--ease); }
+  .top .rail__item.is-on::after, .top .rail__item:hover::after, .top .rail__item:focus-visible::after { transform: scaleX(1); }
+  .top .rail__item:focus-visible { outline-offset: 4px; border-radius: var(--r); }
+  /* tidak muat satu baris: Manufaktur dan Bisnis masuk More (seperti ponsel v5), lalu jarak dirapatkan */
+  html.x-navfold .top .rail__li--d { display: none; }
+  html.x-navfold .more__item--m { display: flex; }
+  html.x-navtight { --nav-gap: 16px; --nav-ls: .14em; }
+  .top__logo { flex: none; }   /* logo tidak pernah menyempit demi navigasi */
+  /* masih tidak muat (tablet, laptop kecil): header dua baris di dalam tinggi 84 px v5 — logo & tombol kanan di atas, navigasi teks di bawah, di tengah */
+  html.x-navrow .top { flex-wrap: wrap; align-content: center; }
+  html.x-navrow .top #rail { order: 3; flex: 0 0 100%; justify-content: center; height: 42px; margin: 0; }
+  html.x-navrow .top .rail__item, html.x-navrow .top button.rail__item { height: 42px; }
+  html.x-navrow .top__actions { height: 38px; }
+  html.gw-on .top .rail__item { color: #ece5d8; filter: drop-shadow(0 1px 6px rgba(10, 8, 6, .6)); }   /* Galeri berjalan: seperti logo & Konsultasi v5 */
+  html.gw-on .top .rail__item.is-on { color: var(--gold-hi); }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) { .top .rail__item::after { transition: none; } }
+
+/* keterangan alat yang hanya ikon: muncul di atas ikon saat disorot / fokus (huruf v5 apa adanya) */
+.tools.is-icons .tool__l {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); padding: 7px 10px 6px; border-radius: var(--r); white-space: nowrap;
+  background: var(--panel-solid); border: 1px solid var(--box-line); color: var(--t-d); box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+  opacity: 0; transform: translate(-50%, 4px); pointer-events: none; transition: opacity .16s var(--ease), transform .2s var(--ease); transition-delay: 0s;
+}
+.tools.is-icons .tool:hover .tool__l, .tools.is-icons .tool:focus-visible .tool__l { opacity: 1; transform: translate(-50%, 0); }
+
+/* alat panggung: kotak sendiri */
+.tools { position: relative; display: flex; align-items: stretch; height: 52px; padding: 0 6px; }
+.tool { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 52px; padding: 0 8px; color: var(--t-d2); transition: color .3s, opacity .3s; }
+.tool svg { width: var(--ic); height: var(--ic); fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; transition: transform .16s var(--ease); }
+.tool__l { padding-top: 1px; font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }   /* token huruf kecil v5 */
+.tool--z { min-width: 40px; padding: 0 2px; }
+.tool[data-tool="reset"] { margin-left: 11px; }
+.tool[data-tool="reset"]::before { content: ''; position: absolute; left: -6px; top: 12px; bottom: 12px; width: 1px; background: var(--hair); }
+.tool:hover { color: var(--t-d); }
+.tool:active svg { transform: scale(.9); }
+.tool::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 18px; height: 2px; background: var(--gold-hi); transform: translateX(-50%) scaleX(0); transition: transform .4s var(--ease); }
+.tool[aria-pressed="true"], .tool[aria-expanded="true"] { color: var(--gold-hi); }
+.tool[aria-pressed="true"]::after, .tool[aria-expanded="true"]::after { transform: translateX(-50%) scaleX(1); }
+.tool[aria-disabled="true"] { opacity: .4; cursor: default; }
+.tool[aria-disabled="true"]:hover { color: var(--t-d2); }
+.tool[aria-disabled="true"]:active svg { transform: none; }
+.tools :focus-visible { outline-offset: -4px; border-radius: var(--r); }
+.tools.is-icons .tool:not(.tool--z) { min-width: 46px; padding: 0 3px; }
+.tools.is-tight .tool:not(.tool--z) { min-width: 40px; padding: 0; }
+.tools.is-tight .tool--z { min-width: 36px; }
+.tools.x-meas, .tools.x-meas * { transition: none !important; }
+/* kotak warna/varian: jumlah kolom mengikuti lebar panel (3 kolom bila tiap kotak ≥ 96 px, selain itu 2), jadi nama satu kata
+   seperti GRAPHITE tidak terpotong saat panel menyempit. Ukuran huruf tetap. */
+.og--v { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+/* nama bahan terpilih di samping judul "Colour & material" tidak dipotong (…): turun ke baris berikutnya bila panel sempit */
+.og__h b { white-space: normal; overflow: visible; text-overflow: clip; }
+/* harga kartu Koleksi: angka tidak dipecah ("IDR" / "3.978.000"); harga coret turun ke baris kedua bila kartu sempit */
+.tile__p { flex-wrap: wrap; column-gap: 8px; row-gap: 0; }
+.tile__p b { font-weight: inherit; }
+/* GPT 20 Des (C.11): "Label tidak boleh disembunyikan untuk memaksakan satu baris." Panggung sempit (bar tidak muat satu
+   baris) → dua baris 5 + 4 dengan nama alat tetap tampil; baris kedua rata tengah. Ukuran tombol tetap (52 px). */
+.tools.is-2row { display: grid; grid-template-columns: repeat(10, 1fr); grid-auto-rows: 52px; height: auto; padding: 0 6px; justify-content: center; }
+.tools.is-2row .tool { grid-column: span 2; min-width: 52px; }
+.tools.is-2row .tool[data-tool="size"] { grid-column: 2 / span 2; }   /* baris kedua (4 alat) di tengah */
+.tools.is-2row .tool[data-tool="reset"] { margin-left: 0; }
+.tools.is-2row .tool[data-tool="reset"]::before { display: none; }
+.tools.is-2row .tool:is([data-tool="size"], [data-tool="scale"], [data-tool="display"], [data-tool="anim"]) { border-top: 1px solid var(--hair); }   /* baris kedua; tombol Tampak ponsel (tersembunyi) ikut terhitung nth-child */
+/* 761–1099 px: bar alat di atas dok Beli */
+@media (min-width: 761px) and (max-width: 1099.98px) { .xbar { bottom: calc(var(--edge) + var(--xr-dock, 0px)); } }
+html.gw-on .tools, html.gw-on .xlook { display: none; }   /* Galeri berjalan: alat panggung tidak berlaku */
+
+/* Tampilan: kotak kecil di atas tombolnya */
+.xlook { position: fixed; z-index: 45; left: 0; top: 0; width: 364px; padding: 16px 18px 6px; color: var(--t-d); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .22s var(--ease), transform .3s var(--ease), visibility 0s .22s; }
+.xlook.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity .22s var(--ease), transform .3s var(--ease), visibility 0s; }
+.xlook__h { margin: 0 0 6px; }
+.xlook .row { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--hair); }
+.xlook .row:last-child { border-bottom: 0; }
+.xlook .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+.xlook .seg button { height: 30px; padding: 1px 3px 0; letter-spacing: .1em; }
+@media (prefers-reduced-motion: reduce) { .xlook, .xlook.is-on { transform: none; } }
+
+/* 3 ------------------------------------------------ rincian bawah v5 di dalam kotak (tata letak tegak; huruf v5 apa adanya) */
+:is(#xRD, #pdFoot, #desc, #czScroll) > .detail {
+  position: static; left: auto; bottom: auto; z-index: auto; width: auto; height: auto; transform: none;
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; padding: 0; margin: 0;
+  background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  white-space: normal; pointer-events: auto; opacity: 1; visibility: visible; transition: none;
+}
+:is(#xRD, #pdFoot, #desc, #czScroll) > .detail > * { padding: 0; border-left: 0; min-width: 0; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__name b { white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__cols { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; grid-auto-columns: auto; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair); }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__cols:empty { display: none !important; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__cols div { justify-content: flex-start; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__cols dd { white-space: normal; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__cols dt { white-space: nowrap; }
+/* harga: label "Harga" / "Mulai" kiri, harga kanan, harga coret di bawah harga; persen hemat tidak ditulis (pemilik 20 Des:
+   "save ga usah tulis"). Kotak Beli halaman produk punya susunan sendiri (di bawah). Ukuran huruf tetap v5. */
+.detail__was { display: block; min-width: 0; font-style: normal; }
+.detail__was[hidden] { display: none !important; }
+.detail__was s { color: var(--t-d2); text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }   /* angka tetap terbaca: teks satu tingkat lebih terang, garis coret lebih redup */
+body > .detail .detail__was { grid-row: 1; grid-column: 2; align-self: center; }   /* kartu beranda ponsel (v5): satu baris dengan label */
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__price {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "k b" "w w"; align-items: center; column-gap: 12px;
+  margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair);
+}
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__price.is-off { display: none !important; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__price span { grid-area: k; white-space: normal; overflow: visible; text-overflow: clip; }   /* label panjang (Estimasi · rincian, Harga khusus) boleh dua baris, tidak terpotong */
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__price b { grid-area: b; margin: 0; white-space: nowrap; overflow: visible; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__was { grid-area: w; justify-self: end; margin-top: 6px; }
+:is(#xRD, #pdFoot, #desc, #czScroll) .detail__was s { margin: 0; white-space: nowrap; overflow: visible; }
+/* kotak Beli halaman produk (≥ 1200 px), pemilik 20 Des: "tulisan judul / nama dan lainnya di kotak kanan bawah itu pengulangan
+   dan sudah ada di kiri" → nama, jenis dan varian tidak diulang; langsung Pengiriman | Harga berdampingan */
+html.x-pd3 #xRD > .detail { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "c p"; column-gap: 18px; }
+html.x-pd3 #xRD .detail__name { display: none !important; }
+html.x-pd3 #xRD .detail__cols { grid-area: c; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; border: 0; }
+html.x-pd3 #xRD .detail__cols > div:first-child:not(:last-child) { display: none; }   /* Varian (atau Kategori): sudah di panel kiri */
+html.x-pd3 #xRD .detail__price { grid-area: p; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "k w" "b b"; column-gap: 10px; row-gap: 6px; margin: 0; padding: 0; border: 0; }   /* "price  hargacoret / IDR xxx" */
+html.x-pd3 #xRD .detail__was { justify-self: start; margin: 0; }
+/* tombol Beli halaman produk (pemilik 20 Des): tanpa ikon; huruf berlubang ("hitam tapi sama dengan backgroundnya. di buat
+   transparent aja fontnya"), lebih kecil, Inter 500, jarak antarhuruf disamakan secara optis. Emasnya digambar x10.js
+   (svg.ko: bidang emas dengan lubang huruf), jadi latar tombol sendiri bening dan huruf memperlihatkan kotak di belakangnya.
+   Selama svg belum siap (huruf belum dimuat) tombol tampil seperti v5 dengan huruf gelap. */
+#pdNow > svg:not(.ko) { display: none; }
+#pdNow.is-ko { background: transparent; }
+#pdNow.is-ko > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* nama tombol tetap terbaca pembaca layar */
+#pdNow .ko { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; stroke: none; pointer-events: none; }
+#pdNow .ko__b { fill: transparent; }
+html[data-theme="light"] #pdNow .ko__b { fill: var(--on-gold); }   /* tema terang: huruf gelap, kontras 5,5:1 */
+#pdNow .ko__f { fill: var(--gold); transition: fill .4s var(--ease); }
+#pdNow:hover .ko__f { fill: var(--gold-hi); }
+html[data-theme="light"] #pdNow:hover .ko__f { fill: #b9965c; }
+:is(#xRD, #desc) .detail__act { flex: none; width: 100%; margin: 16px 0 0; }
+html.no-detail :is(#xRD, #desc, #czScroll) > .detail, html.gw-on #xRD > .detail { display: none; }
+
+/* kolom kanan (≥ 1200 px): perpanjangan panel kiri. Kotak bawah = rincian + Beli / Quote; di halaman produk kotak atas = tab */
+.xr, .xrt { display: none; }
+@media (min-width: 761px) {
+  .xr {
+    position: fixed; z-index: 34; right: var(--edge); bottom: var(--xr-b, var(--edge)); width: var(--xr-w); max-height: calc(100vh - 84px - var(--edge));
+    display: flex; flex-direction: column; padding: 22px var(--pad) max(var(--pad), var(--xr-dev, 0px)); overflow-y: auto; scrollbar-width: none; color: var(--t-d);
+    transition: opacity .45s var(--ease), transform .6s var(--ease), visibility 0s;
+  }
+  .xr::-webkit-scrollbar { display: none; }
+  .xr.is-empty { opacity: 0; visibility: hidden; transform: translateY(12px); pointer-events: none; transition: opacity .3s var(--ease), transform .4s var(--ease), visibility 0s .3s; }
+  .xr__d:empty { display: none; }
+  .xr.has-f .detail__act { display: none !important; }   /* tombol Beli / Quote ada di bawahnya */
+  #xRight.is-cz .detail__price { display: none !important; }   /* Customize: estimasi + rincian sudah ada di tombol harga Penawaran tepat di bawahnya */
+  .xr__f:empty, .xr.no-f .xr__f { display: none; }
+  .xr__d:not(:empty) + .xr__f { margin-top: 16px; }
+  .xr__f > .foot { position: static; margin: 0; padding: 16px 0 0; background: none; border-top: 1px solid var(--hair); box-shadow: none; }
+  .xr.no-d .xr__f > .foot { padding-top: 0; border-top: 0; }
+  /* Customize: estimasi satu baris penuh (dulu harga 18 px tidak muat di kolomnya dan masuk ke bawah tombol Simpan, 20 Des), Simpan + Quote di bawahnya */
+  #xRF .cz__foot { grid-template-columns: auto minmax(0, 1fr); row-gap: 14px; }
+  #xRF .cz__foot .cz__price { grid-column: 1 / -1; }
+  .xr__f > .pd__foot { margin: 0; }
+  #pdFoot .buy { grid-template-columns: 92px var(--row) var(--row) minmax(0, 1fr); }
+  html.x-pd3 #pdPSel > .pd__price { display: none; }   /* harga tampil di kotak kanan bawah, tepat di atas Beli (seperti v9) */
+
+  /* kotak kanan atas (halaman produk): tab Overview · Reviews · Related diam di atas, isinya bergulir; berhenti 12 px di atas kotak Beli */
+  .xrt.is-on {
+    position: fixed; z-index: 34; right: var(--edge); top: var(--xr-t, 84px); bottom: calc(var(--xr-b, var(--edge)) + var(--xr-h, 0px) + 12px); width: var(--xr-w);
+    display: flex; flex-direction: column; padding: 22px var(--pad) 0; overflow: hidden; color: var(--t-d);
+  }
+  .xrt > .pdt__b { flex: none; position: relative; top: auto; background: none; }   /* tab v5 menempel saat panel digulir; di sini diam di atas */
+  .xrt > .pdp { flex: 1 1 auto; min-height: 0; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) 18px; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+  .xrt > .pdp::-webkit-scrollbar { display: none; }
+  .xrt > .pdp.is-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+  .xrt .kv { margin-top: 24px; }   /* sama dengan .pd .kv di v5 */
+  .xrt > #pdPOv > .kv:first-child { margin-top: 10px; }
+  html.gw-on .xrt { display: none; }
+  html.x-pdr .dimcard { display: none; }   /* kartu ukuran v5 (kanan atas) tertutup kotak tab; ukuran tetap terbaca di label panggung dan Overview › Measurements */
+
+  /* kotak samping v5 (filter koleksi, pilihan Customize / CUBIX / Ruang) terbuka di kolom kanan, tepat di atas kotak kanan bawah.
+     Advance (#pdAdvBox) tidak: "advance tetap membuka box baru seperti sebelumnya di kanan dari box kiri" → posisi dan gerak v5 (app.js advPlace) */
+  #kFltBox, .picker, html.lay3 .picker, html.cz-box3 .picker {
+    top: auto !important; left: auto !important; right: var(--edge) !important; bottom: calc(var(--xr-b, var(--edge)) + var(--xr-h, 0px) + 12px) !important;
+    width: var(--xr-w) !important; max-height: calc(100vh - 84px - var(--xr-b, var(--edge)) - var(--xr-h, 0px) - 12px) !important;
+  }
+  /* membuka: naik dari bawah ke atas (searah kolom); menutup: turun */
+  #kFltBox { opacity: 0; transform: translateY(20px); clip-path: none; transition: opacity .3s var(--ease), transform .5s cubic-bezier(.32, .72, 0, 1), visibility 0s .3s; }
+  #kFltBox.is-on { opacity: 1; transform: none; clip-path: none; transition: opacity .35s var(--ease), transform .5s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+  .picker, html.lay3 .picker, html.cz-box3 .picker { transform: translateY(20px); }
+  .picker.is-on, html.lay3 .picker.is-on, html.cz-box3 .picker.is-on { transform: none; }
+  /* halaman produk: pilihan lain yang dibuka dari kotak Beli (mis. Ke ruang) di sebelah kiri kolom kanan, berhenti di atas bar alat */
+  html.x-pdr .picker, html.x-pdr.lay3 .picker {
+    top: var(--xr-t, 84px) !important; bottom: auto !important; left: auto !important; right: calc(var(--edge) + var(--xr-w) + 12px) !important;
+    max-height: calc(100vh - var(--xr-t, 84px) - var(--edge) - var(--xbar-h, 0px) - 12px) !important;
+  }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .xr, .xr.is-empty, #kFltBox, .picker, html.lay3 .picker { transform: none !important; }
+}
+
+/* 3b ------------------------------------------------ panel kiri (≥ 1200 px): Collection, foto, kepala seperti v9, varian (revisi 3–5)
+   Bar Collection, foto dan kepala diam; hanya daftar varian yang bergulir.
+   Huruf: gaya v5 yang sudah ada (stok = jenis produk, label ukuran = label rincian, angka = isi rincian). */
+.xh { display: none; }
+@media (min-width: 761px) {
+  html.x-pd3 #pd { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; }
+  html.x-pd3 #pd::before { display: none; }
+  html.x-pd3 #pd > .pd__bar { order: 0; flex: none; }
+  /* "seharusnya foto ditampilkan di bawah collection. foto ada beberapa bisa kekanan ke kiri." — galeri v5 (geser, titik penanda) */
+  html.x-pd3 #pd > .pd__photo { order: 1; flex: none; margin-top: 14px; }
+  html.x-pd3 #pd > .pd__head { order: 2; flex: none; padding: 18px 0 18px; }
+  html.x-pd3 #pd > .pdp { order: 3; flex: 1 1 auto; min-height: 0; margin: 0 calc(var(--pad) * -1); padding: 18px var(--pad) 28px; border-top: 1px solid var(--hair-2); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  html.x-pd3 #pd > .pdp::-webkit-scrollbar { display: none; }
+  html.x-pd3 #pd > .pdp.is-more { -webkit-mask-image: linear-gradient(#000 calc(100% - 32px), transparent); mask-image: linear-gradient(#000 calc(100% - 32px), transparent); }
+  html.x-pd3 #pdSpec .x-dup { display: none; }   /* ukuran sudah di kepala */
+  html.x-pd3 .xh { display: block; }
+  .xh__stk { margin-top: 10px; font: 300 var(--fs-b)/1.5 var(--f); color: var(--t-d2); }
+  .xh__d { margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }   /* .txt v5; teks lengkap di Overview */
+  .xh__stk:empty, .xh__d:empty, .xh__dim:empty { display: none; }
+  .xh__dim { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 0 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--hair); }
+  .xh__dim > div { min-width: 0; }
+  .xh__dim dt { font: 400 var(--fs-s)/1.3 var(--f-h); letter-spacing: .24em; text-transform: uppercase; color: var(--t-d3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xh__dim dd { margin-top: 6px; font: 300 var(--fs-b)/1.3 var(--f); color: var(--t-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .xh__dim small { font: inherit; color: var(--t-d3); }
+}
+/* galeri foto: bisa diseret dengan mouse (x10.js); selama seret dan geser ke foto tujuan snap dimatikan */
+.pd__photo .gal__s { cursor: grab; }
+.pd__photo .gal__s.is-drag { cursor: grabbing; scroll-snap-type: none; }
+.pd__photo .gal__s img { -webkit-user-drag: none; user-select: none; }
+.pd__photo .gal__s:focus-visible { outline: 1px solid var(--gold); outline-offset: -3px; }
+
+/* 3c ----------------------------------------------- 761–1099 px: kotak kanan dilipat (GPT C.10)
+   "Tampilkan tombol Info yang selalu tersedia. Saat ditekan, panel kanan terbuka sebagai drawer selebar sekitar 300–340 px
+   di atas sisi kanan panggung. … Harga dan Buy berpindah ke purchase dock di bawah area panggung. Jangan membuat komponen
+   harga atau Buy kedua." Kotak Beli yang sama (#xRight) menjadi dok; kotak tab (#xRT) menjadi laci; rel (#xRail) berisi Info. */
+.xrail { display: none; }
+@media (min-width: 761px) and (max-width: 1099.98px) {
+  .xr { left: calc(var(--edge) + var(--panel-w) + 14px); right: var(--edge); width: auto; padding-bottom: max(22px, var(--xr-dev, 0px)); }
+  html.x-pdr .xr { right: calc(var(--edge) + var(--rail-w) + 12px); }
+  /* beranda: kartu Maison XIONCO kiri bawah, kotak Beli kanan bawah (seperti ≥ 1100 px), bar alat di tengah di atas keduanya,
+     panggung memakai seluruh lebar di atasnya */
+  html:not(.is-panel) .xr { left: auto; right: var(--edge); width: var(--xr-w); padding-bottom: max(var(--pad), var(--xr-dev, 0px)); }
+  .desc { top: auto; bottom: calc(var(--edge) + var(--desc-dev, 0px)); transform: none; }
+  html.is-panel .desc { transform: translateY(16px); }
+  /* rel kanan (halaman produk): tombol Info */
+  html.x-pdr .xrail {
+    position: fixed; z-index: 35; right: var(--edge); top: var(--xr-t, 84px); bottom: calc(var(--edge) + var(--xrail-dev, 0px)); width: var(--rail-w);
+    display: flex; flex-direction: column; align-items: center; padding: 8px 0;
+  }
+  html.gw-on .xrail { display: none; }
+  .xrail__b {
+    width: 44px; min-height: 56px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    border-radius: var(--r); color: var(--t-d2); transition: color .3s var(--ease), background-color .3s var(--ease);
+  }
+  .xrail__b svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; }
+  .xrail__b span { font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .16em; text-transform: uppercase; padding-left: .16em; }
+  .xrail__b:hover, .xrail__b[aria-expanded="true"] { color: var(--gold-hi); background: var(--gold-a); }
+  .xrail__b:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+  /* laci: kotak tab yang sama, terbuka di atas sisi kanan panggung, tepat di kiri rel */
+  .xrt.is-on {
+    right: calc(var(--edge) + var(--rail-w) + 12px); z-index: 36;
+    bottom: calc(var(--edge) + var(--xr-dock, 0px) + var(--xbar-h, 0px) + 12px);   /* berhenti di atas bar alat (bar di atas dok) */
+    opacity: 0; visibility: hidden; transform: translateX(16px); pointer-events: none;
+    transition: opacity .3s var(--ease), transform .45s cubic-bezier(.32, .72, 0, 1), visibility 0s .3s;
+  }
+  html.x-info .xrt.is-on { opacity: 1; visibility: visible; transform: none; pointer-events: auto; transition: opacity .3s var(--ease), transform .45s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
+  /* kotak samping v5 (filter, pilihan Customize / Ruang): di sisi kanan, berhenti di atas bar alat + dok; di halaman produk di kiri rel */
+  #kFltBox, .picker, html.lay3 .picker, html.cz-box3 .picker {
+    bottom: calc(var(--edge) + var(--xr-dock, 0px) + var(--xbar-h, 0px) + 12px) !important;
+    max-height: calc(100vh - 84px - var(--edge) - var(--xr-dock, 0px) - var(--xbar-h, 0px) - 12px) !important;
+  }
+  html.x-pdr .picker, html.x-pdr.lay3 .picker { right: calc(var(--edge) + var(--rail-w) + 12px) !important; max-height: calc(100vh - var(--xr-t, 84px) - var(--edge) - var(--xr-dock, 0px) - var(--xbar-h, 0px) - 24px) !important; }
+  /* panel kiri sempit: ruang dalam 20 px (v5 ponsel), varian dua kolom */
+  #panel { --pad: 20px; }
+}
+@media (min-width: 761px) and (max-width: 1099.98px) and (prefers-reduced-motion: reduce) { .xrt.is-on, html.x-info .xrt.is-on { transform: none; } }
+
+/* 4 ------------------------------------------------ di bawah 1200 px (dua kolom seperti v5): rincian di dasar panel kiri / kotak deskripsi beranda */
+#pdFoot > .detail { padding-bottom: 14px; }
+#pdFoot .detail__name { display: none !important; }   /* nama sudah ada di kepala panel */
+#pdFoot .detail__act, #czScroll > .detail .detail__act { display: none !important; }
+#pdFoot .detail__cols { margin-top: 0; padding-top: 0; border-top: 0; }
+#czScroll > .detail { margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--hair); }
+#czScroll > .detail + .foot { margin-top: 16px; }
+#desc:has(> .detail) { height: auto; min-height: 236px; }
+#desc > .detail { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hair); }
+html.x-nodet .detail { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+
+/* 5 ------------------------------------------------ checkout: tampilan v9 (permukaan, garis, sudut 2 px, isian berlatar, tombol tinta); huruf tetap v5 */
+.co-ov { --co-r: 2px; }
+.co-ov__box { border-radius: var(--co-r); background: var(--panel-solid); border-color: var(--hair-2); box-shadow: 0 24px 64px rgba(0, 0, 0, .45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.co-ov__h { flex: none; min-height: 54px; padding: 12px 16px; }   /* tidak menyusut di kolom flex: judul dua baris di 320 px tetap utuh */
+.co-ov__h .ph__n, .co-ov__h .ph__e { display: none; }
+.co-ov__x { width: 30px; height: 30px; border-radius: var(--co-r); }
+.co-ov__scroll { padding: 0 16px; }
+.co-ov .co-sec { padding: 18px 0; }
+.co-ov .co-grid .co-sec:first-child { padding-top: 18px; }
+.co-ov .co-h { gap: 10px; color: var(--t-d); }
+.co-ov .co-h i { width: 22px; height: 22px; border-radius: var(--co-r); }
+.co-ov .mini { height: 26px; border-radius: var(--co-r); border-color: var(--hair-2); color: var(--t-d2); }
+.co-ov .fld > span, .co-ov .fld__l, .co-ov .kv dt, .co-ov .co-total span { color: var(--t-d2); }
+.co-ov .fld input, .co-ov .fld select, .co-ov .fld textarea, .co-ov .co-promo__in input {
+  height: 40px; padding: 0 12px; border: 1px solid var(--hair-2); border-radius: var(--co-r); background-color: var(--bg); color: var(--t-d);
+}
+.co-ov .fld select { padding-right: 30px; }
+.co-ov .fld textarea { height: auto; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; min-height: calc(2lh + 22px); }   /* no. 227: aturan v5 (nowrap, satu baris) membuat alamat panjang tersembunyi → dibungkus & kotak memanjang */
+.co-ov .fld input:focus, .co-ov .fld select:focus, .co-ov .fld textarea:focus, .co-ov .co-promo__in input:focus { border-color: var(--gold); background-color: var(--bg); }
+.co-ov .fld__in .fld__act { border-radius: var(--co-r); border-color: var(--hair-2); background: var(--panel-solid); color: var(--t-d2); }
+.co-ov .prov button { height: 34px; border-radius: var(--co-r); border-color: var(--hair-2); color: var(--t-d); }
+.co-ov .seg { padding: 2px; border: 0; border-radius: var(--co-r); background: var(--bg); }
+.co-ov .seg button { height: 30px; padding: 1px 10px 0; border-radius: var(--co-r); color: var(--t-d2); }
+.co-ov .seg button.is-on { background: var(--panel-solid); color: var(--t-d); }
+.co-ov .opt-c { border-radius: var(--co-r); border-color: var(--hair-2); }
+.co-ov .opt-c.is-on { border-color: var(--gold); background: var(--gold-a); }
+.co-ov .opt-c.is-on i { box-shadow: inset 0 0 0 3px var(--panel-solid), inset 0 0 0 7px var(--gold); }
+.co-ov .opt-c b { color: var(--t-d); }
+.co-ov .opt-c em { color: var(--t-d3); }
+.co-ov .who__av { border-radius: var(--co-r); }
+.co-ov .list__th { border-radius: var(--co-r); }
+.co-ov .list__n, .co-ov .list__p, .co-ov .kv dd { color: var(--t-d); }
+.co-ov .list__v { color: var(--t-d3); }
+.co-ov .co-total { align-items: center; }
+.co-ov .co-total .price { color: var(--t-d); }
+.co-ov .co-disc { color: var(--gold-hi); }
+.co-ov .btn { border-radius: var(--co-r); }
+.co-ov .btn--gold { height: 40px; border-radius: 3px; background: var(--t-d); color: var(--bg); box-shadow: none; }
+.co-ov .btn--gold:hover { background: var(--t-d2); }
+.co-ov .btn--line, .co-ov .btn--ghost { border-color: var(--hair-2); color: var(--t-d2); }
+.co-ov .co-trust, .co-ov .note { color: var(--t-d3); }
+.co-ov .tag { height: 20px; padding: 0 6px; border-radius: var(--co-r); }
+
+/* 5b ----------------------------------------------- checkout bertingkat v10 (pemilik no. 218–219, 22 Des; V10_CHECKOUT.md, Ledger Draft 12.7)
+   "paksa log-in, atau sign up" · "untuk yang sudah punya account, jadinya langsung selected delivery addressnya" · "oke start … 1 per 1"
+   Laptop: dua kolom — bagian 1–4 | ringkasan tetap + Bayar. Ponsel ≤ 760 px: satu kolom, baris pesanan di atas, bar Bayar di bawah.
+   Huruf memakai token v5 (ukuran tidak diubah); sasaran sentuh ≥ 44 px; pilihan hanya mengganti warna garis & latar (tanpa geser). */
+.co-ov__box { width: min(1120px, 100%); }
+.co-grid--2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; }
+.co-main { min-width: 0; padding: 4px 28px 24px 0; border-right: 1px solid var(--hair); }
+.co-grid--2 > .co-side { position: sticky; top: 0; min-width: 0; padding: 0 0 20px 28px; }
+.co-grid--2 > .co-side .co-sec:first-child { padding-top: 18px; border-top: 0; }
+/* tablet 761–999 px: dua kolom membuat kolom langkah lebih sempit dari ringkasan → bersusun: langkah di atas, ringkasan + Bayar di bawah (bar Bayar bawah tetap khusus ponsel) */
+@media (max-width: 999px) {
+  .co-grid--2 { grid-template-columns: minmax(0, 1fr); }
+  .co-main { padding: 4px 0 24px; border-right: 0; }
+  .co-grid--2 > .co-side { grid-column: 1; grid-row: auto; position: static; padding: 0 0 20px; border-top: 1px solid var(--hair-2); }
+}
+.co-top { display: none; }
+.co-step { padding: 14px 0; border-top: 1px solid var(--hair-2); scroll-margin-top: 8px; }
+.co-top + .co-step { border-top: 0; }
+.co-step__h { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 44px; }
+.co-step__h > i { width: 24px; height: 24px; display: grid; place-items: center; border-radius: var(--co-r); border: 1px solid var(--gold); color: var(--gold); font: 400 var(--fs-s)/1 var(--f-h); font-style: normal; padding-top: 1px; transition: background .3s, color .3s, border-color .3s; }
+.co-step__h > i svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; }
+.co-step.is-done .co-step__h > i { background: var(--gold); color: var(--on-gold); padding-top: 0; }
+.co-step.is-wait .co-step__h > i { border-color: var(--hair-2); color: var(--t-d3); }
+.co-step__t { min-width: 0; }
+.co-step__t b { display: block; font: 400 var(--fs-h)/1.3 var(--f-h); letter-spacing: var(--ls-h); text-transform: uppercase; color: var(--t-d); }
+.co-step.is-wait .co-step__t b { color: var(--t-d3); }
+.co-step__t span { display: block; margin-top: 4px; font: 300 var(--fs-b)/1.45 var(--f); color: var(--t-d2); overflow-wrap: anywhere; }   /* no. 227 uji data ekstrem: nama & alamat panjang dibungkus, tidak dipotong */
+.co-step__h .mini { position: relative; }
+.co-step__h .mini::after { content: ''; position: absolute; inset: -9px -6px; }
+.co-step__b { display: grid; gap: 12px; padding: 10px 0 4px 36px; }
+.co-step__b > .fld__l, .co-step__b .opts + .fld__l { margin: 4px 0 -4px; }
+.co-step.is-flag { animation: coFlag 1s var(--ease); }
+@keyframes coFlag { 0%, 100% { background: transparent; } 30% { background: var(--gold-a); } }
+@media (prefers-reduced-motion: reduce) { .co-step.is-flag { animation: none; outline: 1px solid var(--gold); } }
+.co-lede { margin: 0; }
+.co-lede b, .co-rcv b { font-weight: 400; color: var(--t-d); }
+.co-link { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; font: 400 var(--fs-l)/1 var(--f-h); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-hi); }
+.co-link svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.co-link:hover { color: var(--t-d); }
+.co-lede .co-link, .co-resend .co-link { min-height: 0; padding: 14px 0; margin: -14px 0; vertical-align: baseline; }
+.co-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-acts .btn { flex: 1 1 180px; }
+/* 1 masuk: +62 tetap di depan, kode 6 angka */
+.co-tel__in { display: flex; min-width: 0; }
+.co-tel__in > b { display: grid; place-items: center; padding: 0 12px; border: 1px solid var(--hair-2); border-right: 0; border-radius: var(--co-r) 0 0 var(--co-r); background: var(--plate); font: 400 var(--fs-b)/1 var(--f); color: var(--t-d2); }
+.co-ov .co-tel__in input { flex: 1; min-width: 0; border-radius: 0 var(--co-r) var(--co-r) 0; }
+.co-ov .co-otp input { height: 48px; padding-left: .6em; text-align: center; letter-spacing: .6em; font-variant-numeric: tabular-nums; }
+.co-step__b .or { margin: 2px 0; }
+.co-step__b .who { min-height: 44px; }
+/* 2 alamat: wilayah satu pencarian, peta, akses furnitur */
+.co-addrs { display: grid; gap: 8px; }
+.co-addrs .addr + .addr { margin-top: 0; }
+.co-add { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 var(--fs-l)/1 var(--f-h); letter-spacing: .2em; text-transform: uppercase; color: var(--gold-hi); }
+.co-add svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.co-af { display: grid; gap: 12px; }
+.co-ov .co-find .fld__in input { padding-right: 118px; }
+.co-hits:not(:empty) { margin-top: 2px; border: 1px solid var(--hair-2); border-radius: var(--co-r); overflow: hidden; }
+.co-hits > .note, .co-hits > .fld__l { margin: 0; padding: 10px 12px 6px; }
+.co-hit { display: grid; gap: 3px; width: 100%; min-height: 48px; padding: 9px 12px; text-align: left; background: var(--panel-solid); transition: background .25s; }
+.co-hit + .co-hit { border-top: 1px solid var(--hair); }
+.co-hit b { font: 400 var(--fs-b)/1.35 var(--f); color: var(--t-d); }
+.co-hit em { font: 300 var(--fs-s)/1.4 var(--f); font-style: normal; color: var(--t-d3); }
+.co-hit:hover, .co-hit:focus-visible { background: var(--gold-a); }
+.co-reg { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--gold); border-radius: var(--co-r); background: var(--gold-a); }
+.co-reg > span { flex: 1; min-width: 0; }
+.co-reg b { display: block; font: 400 var(--fs-b)/1.4 var(--f); color: var(--t-d); }
+.co-reg em { display: block; font: 300 var(--fs-s)/1.45 var(--f); font-style: normal; color: var(--t-d2); }
+.co-man .co-link { grid-column: 1 / -1; }
+.co-mapbox { height: 220px; border: 1px solid var(--hair-2); border-radius: var(--co-r); overflow: hidden; background: var(--plate); }
+.co-map .note { margin-top: 6px; }
+.leaflet-div-icon.co-pin { background: none; border: 0; }
+/* peta OSM diredam agar tidak menyilaukan di panel gelap; kontrol & kredit © OpenStreetMap tidak ikut diredam */
+.co-mapbox .leaflet-tile-pane { filter: saturate(.55) brightness(.8) contrast(1.05); }
+.co-pin::before { content: ''; position: absolute; left: 3px; top: 0; width: 16px; height: 16px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--gold); border: 2px solid var(--on-gold); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+.co-rcv { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 300 var(--fs-b)/1.45 var(--f); color: var(--t-d2); }
+.co-acc { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--hair); border-radius: var(--co-r); }
+.co-acc > .fld__l { margin: 0; }
+.co-acc__r { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 12px; }
+.co-acc__r > span { font: 300 var(--fs-b)/1.35 var(--f); color: var(--t-d2); }
+.co-ov .co-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; background: none; }
+.co-ov .co-seg button { height: 44px; min-width: 44px; padding: 1px 12px 0; border: 1px solid var(--hair-2); background: var(--bg); color: var(--t-d2); transition: border-color .25s, background .25s, color .25s; }
+.co-ov .co-seg button.is-on { border-color: var(--gold); background: var(--gold-a); color: var(--t-d); }
+/* 3 pengiriman: rentang tanggal tiba */
+.co-wins { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.co-win { display: grid; gap: 4px; align-content: center; min-height: 56px; padding: 8px 10px; text-align: left; border: 1px solid var(--hair-2); border-radius: var(--co-r); transition: border-color .25s, background .25s; }
+.co-win b { font: 400 var(--fs-b)/1.3 var(--f); color: var(--t-d); font-variant-numeric: tabular-nums; }
+.co-win em { font: 300 var(--fs-s)/1.3 var(--f); font-style: normal; color: var(--t-d3); }
+.co-win.is-on { border-color: var(--gold); background: var(--gold-a); }
+/* 4 pembayaran: per jenis, pilihan bank / e-wallet, metode yang melewati batas Bank Indonesia */
+.co-ms { gap: 8px; }
+.co-m { display: grid; }
+/* v5 menyembunyikan nama metode (logo menggantikannya); di checkout v10 nama selalu tampil: logo saja tidak cukup untuk Cicilan / Kartu (guideline §07: nama terlihat) */
+.co-ov .co-ms .opt-c--pay b { position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal; margin-bottom: 3px; }
+.co-ov .co-ms .opt-c--pay em { display: block; margin: 0; }   /* v5: inline + geser 8 px di samping nama; di sini di bawah nama, rata kiri */
+/* bank / e-wallet: kisi rata (4 kolom di laptop, 2 kolom di ponsel), bukan 3 + 1 yang menggantung */
+.co-ch { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; padding: 10px 0 2px 26px; }
+.co-ch__b { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 6px; border: 1px solid var(--hair-2); border-radius: var(--co-r); font: 400 var(--fs-b)/1 var(--f); color: var(--t-d2); transition: border-color .25s, background .25s, color .25s; }
+.co-ch__b.is-on { border-color: var(--gold); background: var(--gold-a); color: var(--t-d); }
+.co-m__w { margin-top: 6px; padding-left: 26px; }
+.co-m.is-off .opt-c { cursor: not-allowed; }
+.co-m.is-off .opt-c b { color: var(--t-d2); }
+.co-m.is-off .opt-c em { color: var(--err); }
+.co-m.is-off .co-logos { opacity: .45; }
+/* ringkasan */
+/* satu tombol utama: selama ada bagian yang belum lengkap, Bayar tampil sebagai tombol garis (tetap bisa ditekan: membuka bagian itu) */
+.co-ov .btn--gold.is-wait { background: transparent; color: var(--t-d); box-shadow: inset 0 0 0 1px var(--hair-2); }
+.co-ov .btn--gold.is-wait:hover { background: var(--plate); }
+.co-side__pay .co-hint { margin-top: 8px; text-align: center; }
+.co-trust { display: grid; margin: 10px 0 0; padding: 0; list-style: none; font: 300 var(--fs-s)/1.4 var(--f); color: var(--t-d3); }
+.co-trust li { padding: 4px 0; }
+.co-trust a { display: inline-block; padding: 10px 0; margin: -10px 0; color: var(--t-d2); text-decoration: underline; text-decoration-color: var(--hair-2); text-underline-offset: 3px; }
+.co-trust a:hover { color: var(--t-d); }
+.co-bar { display: none; }
+/* sesudah bayar: menunggu · berhasil · gagal */
+.co-ov .co-res { max-width: 560px; margin: 0 auto; padding: 28px 0 30px; }
+.co-res .kv, .co-res .co-acts { width: 100%; }
+.co-res .co-acts .btn { width: auto; }
+.co-res__tag { justify-self: start; }
+.co-res--fail > svg { stroke: var(--err); }
+.co-amt { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 12px; width: 100%; padding: 14px 0; border-top: 1px solid var(--hair-2); border-bottom: 1px solid var(--hair-2); }
+.co-amt > span { grid-column: 1 / -1; font: 300 var(--fs-s)/1 var(--f); color: var(--t-d3); }
+.co-amt .price { color: var(--t-d); }
+.co-va { display: grid; gap: 10px; width: 100%; padding: 14px; border: 1px solid var(--gold); border-radius: var(--co-r); background: var(--gold-a); }
+.co-va .fld__l { display: flex; align-items: center; gap: 8px; margin: 0; }
+.co-va__n { color: var(--t-d); letter-spacing: .08em; word-break: break-all; }
+.co-va .btn { justify-self: start; width: auto; }
+.co-how { width: 100%; border-bottom: 1px solid var(--hair); }
+.co-how summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; font: 400 var(--fs-l)/1 var(--f-h); letter-spacing: .2em; text-transform: uppercase; color: var(--t-d2); }
+.co-how summary::-webkit-details-marker { display: none; }
+.co-how summary::after { content: '+'; margin-left: auto; font: 300 var(--fs-h)/1 var(--f); }
+.co-how[open] summary::after { content: '−'; }
+.co-how ol { display: grid; gap: 6px; margin: 0; padding: 0 0 12px 18px; font: 300 var(--fs-b)/1.55 var(--f); color: var(--t-d2); }
+.co-qr { width: 200px; aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--co-r); background: #f3efe8; overflow: hidden; }
+.co-qr img { width: 100%; height: 100%; object-fit: contain; }
+.co-qr__ph { font: 400 var(--fs-h)/1 var(--f-h); letter-spacing: .3em; color: #1a1612; }
+.co-exp { font: 300 var(--fs-b)/1.5 var(--f); color: var(--t-d2); }
+.co-exp b { font-weight: 400; color: var(--t-d); font-variant-numeric: tabular-nums; }
+/* Perjalanan pesanan (no. 225): lima tahap pelanggan XIONCO Chat dari status HIG, bentuk sama dengan "Perjalanan pesanan"
+   XIONCO Chat — bulatan berikon, garis penghubung, nama tahap, tanggal · jam. Mendatar bila lebar ≥ 330 px; lebih sempit
+   (ponsel 320) bertumpuk tegak. Teks dibungkus wajar, tidak dipotong. */
+.pf-stw { container: pfst / inline-size; width: 100%; }
+.pf-st { --dot: 28px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.pf-st li { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; padding: 0 2px; text-align: center; }
+.pf-st li::before { content: ''; position: absolute; top: calc(var(--dot) / 2); right: 50%; width: 100%; height: 1px; background: var(--hair-2); }
+.pf-st li:first-child::before { display: none; }
+.pf-st li.is-done::before, .pf-st li.is-cur::before { background: var(--gold); }
+.pf-st__dot { position: relative; z-index: 1; display: grid; place-items: center; width: var(--dot); height: var(--dot); margin-bottom: 3px; border-radius: 50%; border: 1px solid var(--hair-2); background: var(--panel-solid); color: var(--t-d3); }
+.pf-st__dot svg { width: var(--ic-s); height: var(--ic-s); }
+.pf-st li.is-done .pf-st__dot { background: var(--gold); border-color: var(--gold); color: var(--on-gold); }
+.pf-st li.is-cur .pf-st__dot { border-color: var(--gold); color: var(--gold-hi); box-shadow: 0 0 0 4px var(--gold-a); }
+.pf-st b { font: 400 var(--fs-s)/1.35 var(--f); color: var(--t-d3); }
+.pf-st li.is-done b, .pf-st li.is-cur b { color: var(--t-d); }
+.pf-st span { font: 300 var(--fs-s)/1.35 var(--f); color: var(--t-d3); font-variant-numeric: tabular-nums; }
+/* tanggal di atas, jam di bawahnya (mendatar); tegak: satu baris "19 Des · 12.23" */
+.pf-st span time { display: block; }
+@container pfst (max-width: 329px) {
+  .pf-st { grid-template-columns: minmax(0, 1fr); }
+  .pf-st li { grid-template-columns: var(--dot) minmax(0, 1fr); column-gap: 10px; row-gap: 1px; justify-items: start; padding: 0 0 12px; text-align: left; }
+  .pf-st li:last-child { padding-bottom: 0; }
+  /* tegak: garis keluar dari bulatan ke tahap berikutnya — emas bila tahap ini sudah lewat */
+  .pf-st li::before, .pf-st li:first-child::before { display: block; top: var(--dot); bottom: 0; left: calc(var(--dot) / 2); right: auto; width: 1px; height: auto; }
+  .pf-st li:last-child::before { display: none; }
+  .pf-st li.is-cur::before { background: var(--hair-2); }
+  .pf-st li.is-done::before { background: var(--gold); }
+  .pf-st__dot { grid-row: span 2; margin: 0; }
+  .pf-st b { align-self: end; padding-top: 2px; }
+  .pf-st span time { display: inline; }
+  .pf-st span time + time::before { content: " · "; }
+}
+.pf-st__msg { margin: 0; }
+.pf-trip { gap: 12px; }
+.co-res .pf-stw { margin: 4px 0; }
+/* status di daftar pesanan: ikon + nama tahap; ruas kecil per tahap seperti bar XIONCO Chat */
+.pf-tag { gap: 4px; }
+.pf-tag svg { width: 10px; height: 10px; flex: none; }
+.pf-segs { display: inline-flex; gap: 3px; margin-top: 6px; }
+.pf-segs i { width: 9px; height: 3px; border-radius: 2px; background: var(--hair-2); }
+.pf-segs i.d { background: var(--gold-lo); }
+.pf-segs i.c { background: var(--gold); }
+.co-pk { display: grid; gap: 8px; width: 100%; padding: 14px; border: 1px solid var(--hair-2); border-radius: var(--co-r); }
+.co-pk .sh { margin: 0; }
+.co-pk .btn { justify-self: start; width: auto; }
+@media (max-width: 760px) {
+  .co-grid--2 { grid-template-columns: minmax(0, 1fr); }
+  .co-main { padding: 0; border-right: 0; }
+  .co-grid--2 > .co-side { grid-column: 1; grid-row: auto; position: static; padding: 0 0 20px; border-top: 1px solid var(--hair-2); }   /* v5 ≤ 1100: .co-side grid-column 2 → kolom kedua tersirat */
+  .co-side__items, .co-side__pay { display: none; }
+  .co-top { display: block; margin: 0 -16px; border-bottom: 1px solid var(--hair-2); }
+  .co-top__b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; text-align: left; }
+  .co-top__b span { flex: 1; font: 400 var(--fs-h)/1 var(--f-h); letter-spacing: var(--ls-h); text-transform: uppercase; color: var(--t-d); }
+  .co-top__b em { font: 300 var(--fs-s)/1 var(--f); font-style: normal; letter-spacing: 0; color: var(--t-d3); }
+  .co-top__b b { font: 400 var(--fs-b)/1 var(--f); color: var(--t-d); font-variant-numeric: tabular-nums; }
+  .co-top__b svg { width: 14px; height: 14px; fill: none; stroke: var(--t-d2); stroke-width: 1.4; transition: transform .3s var(--ease); }
+  .co-top__b[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .co-top__list { padding: 0 16px 12px; }
+  .co-top__list .mini { margin-top: 8px; }
+  .co-step__b { padding-left: 0; }
+  .co-bar { display: grid; gap: 6px; flex: none; padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--hair-2); background: var(--panel-solid); }
+  .co-bar[hidden], html.co-kb .co-bar { display: none; }
+  .co-bar__t { font: 300 var(--fs-s)/1.3 var(--f); color: var(--t-d2); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .co-ov .co-bar .btn--gold { height: 44px; }
+  .co-wins { gap: 6px; }
+  .co-win { padding: 8px; }
+  .co-acc__r { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .co-ch, .co-m__w { padding-left: 0; }
+}
+
+/* 6 ------------------------------------------------ ponsel ≤ 760 px (GPT 20 Des, B.1–B.8; js/x10.js bagian 8)
+   Pemilik 20 Des: "saat mau ke porduct list, maka fokus ke produk list dulu, kalau bisa sekali lihat bisa 8 produk atau lebih.
+   sekali lihat bisa banyak info ga perlu banyak scroll.. … ikuti semua arahan gpt buat mobile ui ini".
+   Header 56 + navigasi 48 tetap di atas. Beranda: kartu ringkas → panggung → bar alat 2 baris. Koleksi / Tas / Profil:
+   lembar penuh di bawah navigasi (panggung dijeda). Produk: bar Kembali + nama → 3D | Foto → jendela pratinjau (ikut
+   bergulir) → kepala → isi → footer beli terkunci. Customize: tab langkah → pratinjau → satu langkah → footer (no. 199, 21 Des).
+   Ukuran huruf tidak diubah (token v5); hanya jarak, susunan dan jarak huruf. */
+.rail__s, .xkh, .xpv, .xqty, .xpd__nm, .xczv, .xpf, .xadd__l, .tool--v, .cz-nav, .cz-bdx, .cz-spec, .cz-sumall { display: none; }
+/* Judul langkah Customize (no. 201): "angka 03 tidak center dengan kotak. tulisan shape juga tidak segaris dengan 03."
+   Josefin Sans: angka setinggi .67 em dan huruf besar .76 em di atas garis dasar, garis dasar .25 em di bawah tengah baris; jarak huruf
+   (.22 em dari ukuran judul) menambah ruang di belakang angka terakhir. Angka digeser ke tengah kotak, nama ke garis tengah kotak. */
+.cz__h i { padding: 0 0 0 calc(var(--fs-h) * .22); }
+.cz__h i > span, .cz__h > .cz__t { text-box: trim-both cap alphabetic; }   /* kotak teks = tinggi huruf besar: tengahnya tepat di tengah baris */
+.cz__h i > span { padding-bottom: .09em; }   /* angka .67 em lebih pendek dari huruf besar .76 em: naik .045 em ke tengah kotak */
+/* no. 202: "kenapa divider garis putus2? siapa yang buat seperti itu? aku pernah suruh putus2?" — garis putus-putus dari v5 (15 Okt), tidak pernah diminta: garis utuh tipis */
+.cz__sub { border-top-style: solid; border-top-color: var(--hair); }
+/* Ekspor PDF di footer hanya di langkah Summary ponsel; laptop tetap di isi Summary seperti v5 */
+html:not(.x-czm) #czFoot .xcz-pdf, html.x-czm:not(.x-czlast) #czFoot .xcz-pdf { display: none !important; }
+/* no. 203: "leg material kenapa ada kotak terlihat dan menggeser tempatnya jadi anomali" — pilihan turunan tidak lagi menjorok berbingkai */
+.cz-g.is-dep { margin-left: 0; padding-left: 0; border-left: 0; box-shadow: none; }
+@supports not (text-box: trim-both cap alphabetic) { .cz__h i { padding-top: .17em; } .cz__h > .cz__t { padding-top: .25em; } .cz__h i > span { padding-bottom: 0; } }
+@media (max-width: 760px) {
+  :root { --hd-h: 56px; --nav-h: 48px; --top-h: calc(var(--hd-h) + var(--nav-h)); --dock-b: max(8px, env(safe-area-inset-bottom)); --sheet-b: 0px; --czv-h: clamp(140px, calc(100dvh - 640px), 180px); --czt-h: 44px; --pdf-h: 0px; }
+  html.x-czbig { --czv-h: 46dvh; }
+  .mfab { display: none !important; }
+  /* header 56: logo kiri, Profil + Tas kanan (44 × 44); satu pita padat 104 px bersama navigasi */
+  .top { height: var(--hd-h); padding: 0 6px 0 16px; }
+  .top::before { content: ''; position: fixed; z-index: -1; left: 0; right: 0; top: 0; height: var(--top-h); background: var(--panel-solid); border-bottom: 1px solid var(--hair); pointer-events: none; }
+  .top__ic, .top__bag { width: 44px; height: 44px; }
+  .top__bag span { top: 7px; right: 5px; }
+  /* navigasi: Home · Collection · Custom · Gallery, empat kolom sama lebar, tanpa geser (320 px ikut) */
+  .top #rail, .top #rail.is-open, html[data-pane="customize"].is-panel .top #rail {
+    position: fixed; z-index: 41; left: 0; right: 0; top: var(--hd-h); bottom: auto; width: auto; height: var(--nav-h); transform: none;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0 6px; overflow: visible; pointer-events: auto;
+    background: none; border: 0; border-radius: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .top .rail__hover { display: none; }
+  .top .rail__group, .top .rail__group + .rail__group { display: contents; }
+  .top .rail__group > li { min-width: 0; }
+  .top .rail__li--d, .top .rail__group > li:has(> [data-key="kontak"]), .top .rail__group > li:has(> #railMore) { display: none !important; }
+  .top .rail__item, .top button.rail__item {
+    width: 100%; height: var(--nav-h); padding: 0 2px; flex-direction: row; justify-content: center; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; visibility: visible; transform: none; transition: color .3s; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  }
+  .top .rail__item svg { display: none; }
+  .top .rail__label, .top .rail.is-open .rail__label, .top .rail__s {
+    display: block !important; position: static !important; width: auto; height: auto; max-width: none; padding: 2px 0 0; overflow: visible; clip-path: none; white-space: nowrap;
+    font: 400 var(--fs-h)/1 var(--f-h); letter-spacing: .1em; text-transform: uppercase; opacity: 1; transform: none !important; transition: none;
+  }
+  .top .rail__item[data-key="customize"] .rail__label { position: absolute !important; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .top .rail__item::after { display: block !important; left: 50%; right: auto; top: auto; bottom: 8px; width: 24px; height: 1px; background: var(--gold); box-shadow: none; transform: translateX(-50%) scaleX(0); transition: transform .4s var(--ease); }
+  .top .rail__item.is-on::after { transform: translateX(-50%) scaleX(1); }
+  .top .rail__item.is-on { color: var(--gold-hi); border-color: transparent; }
+  .top .rail__item:focus-visible { outline-offset: -6px; border-radius: var(--r); }
+
+  /* bar alat (pemilik 21 Des, no. 199): "buat semua 3d tools dari reset 3/4 front dan side, size, scale dan animate, menjadi 1 baris"
+     dan "ukurannya lebih kecil dari sekarang". Satu baris ikon 40 px; Jauh / Dekat / Putar / Tampak tidak dipakai di ponsel
+     (cubit & seret langsung di panggung); Tampilan (tidak disebut pemilik) tetap, paling kanan. Nama alat untuk pembaca layar & title */
+  .xbar { left: 12px; right: 12px; bottom: var(--dock-b); display: block; }
+  html.is-panel .xbar, html.x-full .xbar { display: none; }
+  .tools, .tools.is-2row { display: flex; justify-content: space-between; height: 40px; max-width: 384px; margin: 0 auto; padding: 0 4px; }
+  .tools .tool[data-tool="out"], .tools .tool[data-tool="in"], .tools .tool[data-tool="rotate"], .tools .tool[data-tool="front"] { display: none; }
+  .tools .tool, .tools.is-2row .tool { flex: 1 1 0; min-width: 0; max-width: 46px; height: 40px; padding: 0; gap: 0; border: 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .tools .tool[data-tool="display"] { order: 1; }
+  .tools .tool__l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tools .tool[data-tool="reset"] { margin-left: 0; }
+  .tools .tool[data-tool="reset"]::before { display: none; }
+  .tools .tool::after { bottom: 3px; width: 14px; }
+  .tool--v { display: flex; }
+  .tool--v svg .tool__f { fill: currentColor; fill-opacity: .42; stroke: none; }
+  .xlook { left: 12px !important; right: 12px; width: auto; }
+  .xview { right: auto; width: auto; }
+
+  /* lembar panel: selebar layar di bawah navigasi */
+  .panel, html[data-pane="customize"] .panel { left: 0; right: 0; width: auto; border-radius: 0; }
+  html.x-full .panel, html.x-pdm .panel { top: var(--top-h); bottom: 0; height: auto; border: 0; box-shadow: none; background: var(--panel-solid); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html.x-full .panel__close, html.x-pdm .panel__close { display: none; }
+
+  /* Koleksi (GPT B.4): kategori + jumlah + 3D (44), cari + Filter (44), kisi 2 / 3 / 4 / 5 kolom, ±9 karya terlihat di 390 × 844 */
+  html.x-full #kolList { padding: 0 12px max(24px, env(safe-area-inset-bottom)); }
+  html.x-full #kolList > .ph { display: none; }
+  html.x-full .xkh { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 10px; height: 44px; margin: 0 -12px; padding: 0 6px 0 12px; background: var(--panel-solid); }
+  .xkh__c { position: relative; display: flex; align-items: center; min-width: 0; height: 44px; }
+  .xkh__l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .xkh__c select { appearance: none; -webkit-appearance: none; max-width: 100%; height: 44px; padding: 0 22px 0 0; border: 0; background: none; color: var(--t-d); font: 400 var(--fs-h)/1 var(--f-h); letter-spacing: .16em; text-transform: uppercase; cursor: pointer; }
+  .xkh__c select:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; border-radius: var(--r); }
+  .xkh__c select option { color: #1c160f; text-transform: none; letter-spacing: 0; }
+  .xkh__c svg { position: absolute; right: 2px; width: 12px; height: 12px; transform: rotate(90deg); fill: none; stroke: var(--t-d2); stroke-width: 1.4; pointer-events: none; }
+  .xkh__n { font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .14em; color: var(--t-d3); font-style: normal; font-variant-numeric: tabular-nums; }
+  .xkh__3d { display: flex; align-items: center; gap: 6px; height: 44px; margin-left: auto; padding: 0 10px; border-radius: var(--r); color: var(--t-d2); font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .14em; touch-action: manipulation; }
+  .xkh__3d svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linejoin: round; }
+  .xkh__3d:active { transform: scale(.97); }
+  html.x-full .kbar { top: 44px; margin: 0 -12px; padding: 0 12px 12px; }
+  html.x-full .kbar__row { padding-right: 0; gap: 8px; }
+  html.x-full .kbar .srch, html.x-full .kbar .kflt { height: 44px; }
+  html.x-full #kGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 8px; }
+  html.x-full #kGrid .tile__img { aspect-ratio: 4 / 3; border-radius: var(--r); }
+  html.x-full #kGrid .tile__n { margin-top: 6px; padding-top: 0; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; letter-spacing: .08em; overflow-wrap: anywhere; }
+  html.x-full #kGrid .tile__t { line-height: 1.4; }
+  html.x-full #kGrid .tile__p { margin-top: 1px; }
+  html.x-full #kGrid .tile__p s { display: none; }   /* GPT B.4: kartu hanya harga aktual; harga coret tampil setelah produk dibuka */
+  .tile { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .tile:active .tile__img { transform: scale(.98); }
+
+  /* Produk (GPT B.5) */
+  /* no. 213: panel & lembar v5 tidak meluncur di halaman produk ponsel; bagian-bagiannya bergerak sendiri (x10.js 8j) */
+  html.x-pdm .panel { background: none; transition: none; }
+  html.x-pdm #pd { display: flex; flex-direction: column; padding: 0; overflow: hidden; transition: none; }   /* no. 200: hanya kotak di bawah pratinjau yang bergulir */
+  /* no. 213: lembar bawah = garis pegangan + kotak gulir. Menimpa dasar jendela 16 px (--sh-ov) dengan sudut bundar di atas panggung */
+  html.x-pdm { --sh-ov: 16px; --sh-e: cubic-bezier(.32, .72, 0, 1); }
+  html.x-pdm #pd > .xpd__sh { order: 3; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; z-index: 3; margin-top: calc(var(--sh-ov) * -1); border-radius: var(--r-l) var(--r-l) 0 0; background: var(--panel-solid); transition: border-radius .45s var(--sh-e); }
+  html.x-pdm:not(.x-pdsel) #pd > .xpd__sh, html.x-shfull #pd > .xpd__sh { margin-top: 0; border-radius: 0; }
+  html.x-shfull #pd > .xpd__sh { margin-top: calc(var(--sh-ov) * -1); }
+  html.x-pdm .xpd__sh > .xpd__sc { flex: 1 1 auto; min-height: 0; position: relative; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; transition: visibility 0s; }
+  html.x-shmini .xpd__sh > .xpd__sc { visibility: hidden; transition: visibility 0s .45s; }   /* Kecil: isi terpotong habis, tidak bisa difokus */
+  .xpd__hd { display: none; }
+  html.x-pdsel .xpd__hd { flex: none; display: grid; place-items: center; height: 24px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+  html.x-shdrag .xpd__hd { cursor: grabbing; }
+  .xpd__g { position: relative; display: grid; place-items: center; width: 56px; height: 24px; border-radius: var(--r); touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .xpd__g::before { content: ''; position: absolute; inset: -10px -20px; }   /* daerah sentuh 44 × 96 */
+  .xpd__g::after { content: ''; width: 36px; height: 4px; border-radius: 2px; background: var(--t-d3); opacity: .7; transition: opacity .16s var(--ease), transform .16s var(--ease); }
+  .xpd__g:active::after, html.x-shdrag .xpd__g::after { opacity: 1; transform: scaleX(1.15); }
+  .xpd__g:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  html.x-pdm .xpv__w { transition: height .45s var(--sh-e); }
+  html.x-shdrag .xpv__w { transition: none; }
+  html.x-pdm .xpv__seg, html.x-pdm .xpv__ic { transition: opacity .2s var(--ease), visibility 0s; }
+  html.x-shfull .xpv__seg, html.x-shfull .xpv__ic { opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility 0s .2s; }   /* Penuh: jendela tertutup lembar */
+  html.x-pdm .xpd__sc::-webkit-scrollbar { display: none; }
+  html.x-pdm #pd > * { flex: none; }
+  html.x-pdm #pd::before { display: none; }   /* bayangan pudar v5 di atas lembar: margin negatifnya menarik isi ke atas bar */
+  html.x-pdm .pd__bar { order: 0; position: sticky; top: 0; z-index: 7; display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 6px; align-items: center; height: auto; min-height: 56px; margin: 0; padding: 6px 4px 6px 6px; background: var(--panel-solid); border-bottom: 1px solid var(--hair); }
+  html.x-pdm .pd__bar .back { width: 44px; height: 44px; justify-content: center; padding: 0; }
+  html.x-pdm .pd__bar .back span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.x-pdm .xpd__nm { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; font: 400 var(--fs-h)/1.35 var(--f-h); letter-spacing: .12em; text-transform: uppercase; color: var(--t-d); }
+  html.x-pdm .pd__step #pdN { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.x-pdm .pd__step button { width: 44px; height: 44px; }
+  /* Produk (pemilik 21 Des, no. 199): "selection overview reviews related berada di tempat 3d dan photos sekarang." Pratinjau hanya di
+     Selection; tab lain menutup panggung. Di dalam jendela: 3D | Foto kiri atas (pendek, toggle), Alat 3D + Perbesar kanan atas (ikon),
+     bar alat di dasar jendela saat dibuka */
+  html.x-pdm #pdTabs { order: 1; top: 56px; margin: 0; padding: 0 16px; }
+  html.x-pdm #pdTabs button { min-height: 44px; }
+  html.x-pdm:not(.x-pdsel) .panel { background: var(--panel-solid); }
+  html.x-pdm .xpv { order: 2; display: none; padding: 0; }
+  html.x-pdsel .xpv { display: block; }
+  /* lubang ke panggung 3D: jendela tanpa latar; bar, tab, lembar dan footer punya latar sendiri (no. 213: dulu bayangan 100vmax
+     mewarnai sekeliling jendela, sehingga bagian yang bergerak masuk tidak terlihat datang dari tepi). Tinggi jendela diatur x10.js
+     (ukuran lembar); nilai clamp di bawah hanya sebelum skrip berjalan. Isi jendela = petak grid yang sama (tumpuk) */
+  .xpv__w { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); height: clamp(160px, min(58vw, 100dvh - 420px), 340px); }
+  .xpv__w > * { grid-area: 1 / 1; min-width: 0; min-height: 0; }
+  html.x-pvph .xpv__w { box-shadow: inset 0 0 0 100vmax var(--panel-solid); }
+  .xpv__w > #pdPhoto { display: none; }
+  html.x-pvph .xpv__w > #pdPhoto:not([hidden]) { display: block; aspect-ratio: auto; width: 100%; height: 100%; margin: 0; }
+  html.x-pvph .xpv__w:not(:has(> #pdPhoto:not([hidden])))::after { content: attr(data-empty); grid-area: 1 / 1; align-self: center; justify-self: center; color: var(--t-d3); font: 300 var(--fs-b)/1.4 var(--f); }
+  /* 3D | Foto: toggle pendek 32 px; daerah sentuh tetap 44 px lewat ::before */
+  .xpv__seg { z-index: 2; align-self: start; justify-self: start; display: grid; grid-template-columns: auto auto; gap: 2px; height: 32px; margin: 10px 0 0 12px; padding: 2px; border: 1px solid var(--hair-2); border-radius: var(--r); background: var(--panel-solid); }
+  .xpv__seg button { position: relative; min-width: 44px; height: 26px; padding: 1px 10px 0; border-radius: var(--r-s); touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .xpv__seg button::before, .xpv__i::before { content: ''; position: absolute; inset: -6px 0; }
+  .xpv__ic { z-index: 2; align-self: start; justify-self: end; display: flex; gap: 8px; margin: 10px 12px 0 0; }
+  .xpv__i { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--hair-2); border-radius: var(--r); background: var(--panel-solid); color: var(--t-d2); touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color .3s, border-color .3s; }
+  .xpv__i::before { inset: -4px; }
+  .xpv__i svg { width: var(--ic); height: var(--ic); fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .16s var(--ease); }
+  .xpv__i[aria-expanded="true"], .xpv__i[aria-pressed="true"] { color: var(--gold-hi); border-color: var(--gold); }
+  .xpv__i:active svg { transform: scale(.9); }
+  html.x-pvph #xTools3d { visibility: hidden; }
+  /* bar alat di dalam jendela pratinjau (Produk & Customize) */
+  .xpv__w > #tools, .xczv > #tools { z-index: 2; align-self: end; justify-self: center; width: calc(100% - 16px); margin: 0 0 8px; }
+  html.x-pdm .xpv__w > #tools { margin-bottom: calc(var(--sh-ov) + 8px); }   /* di atas tepi lembar yang menimpa jendela */
+  /* 3D: sentuhan di jendela sampai ke panggung (putar & cubit model); semua isi lembar lain tetap bisa disentuh dan menggulir lembar */
+  html.x-pdsel:not(.x-pvph) .panel, html.x-pdsel:not(.x-pvph) .panel .pane:has(#pd.is-on), html.x-pdsel:not(.x-pvph) .panel .pane__scroll:has(#pd.is-on),
+  html.x-pdsel:not(.x-pvph) #pd, html.x-pdsel:not(.x-pvph) .xpv, html.x-pdsel:not(.x-pvph) .xpv__w { pointer-events: none; }
+  html.x-pdsel:not(.x-pvph) #pd > :not(.xpv), html.x-pdsel:not(.x-pvph) .xpv__w > * { pointer-events: auto; }
+  /* kepala lembar (no. 213): "di atas 950 . sold berada di samping loved kanan, kotak loved kanan dibuat kecil sekecil kotak tools 3d
+     di preview. ada tulisan judul di atas sofa 3 seater. perkecil jarak di margin atas kotak itu". Judul + tipe di kiri, terjual +
+     hati 36 px (sama dengan ikon pratinjau) di kanan; jarak atas dari garis pegangan saja */
+  html.x-pdm .pd__head { order: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 12px; margin: 2px 16px 0; padding: 0 0 12px; }
+  html.x-pdm .pd__nm { display: contents; }
+  html.x-pdm .pd__head #pdName { grid-area: 1 / 1; margin: 0; }
+  html.x-pdm .pd__head #pdSold { grid-area: 1 / 2; }
+  html.x-pdm .pd__head #pdSave { grid-area: 1 / 3; position: relative; width: 36px; height: 36px; margin: 0; }
+  html.x-pdm .pd__head #pdSave::before { content: ''; position: absolute; inset: -4px; }   /* daerah sentuh 44 px */
+  html.x-pdm .pd__head .pd__type { grid-area: 2 / 1 / 3 / 4; margin: 2px 0 0; }
+  html.x-pdm .xpd__sc > .pdp { padding: 0 16px 24px; }
+  /* Selection tanpa gulir (no. 213: "aku ga mau advance itu ada di bawah harus scroll, semua dalam satu tampilan"): jarak dirapatkan
+     (ukuran huruf tetap), Jumlah dan Advance satu baris */
+  html.x-pdm .xpd__sc > #pdPSel { padding-bottom: 2px; }
+  html.x-pdm #pdPSel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
+  html.x-pdm #pdPSel > * { grid-column: 1 / -1; }
+  html.x-pdm #pdVar { padding: 12px 0; }
+  html.x-pdm #pdVar .og__h { margin-bottom: 10px; }
+  html.x-pdm #pdVar .og__g { margin: 12px 0 7px; }
+  html.x-pdm #pdVar .og__h + .og__g { margin-top: 0; }
+  html.x-pdm #pdPSel > .xqty { grid-column: 1; margin: 0; padding: 10px 0; border-top: 0; }
+  html.x-pdm #pdPSel > #pdActs { grid-column: 2; padding: 10px 0; border-bottom: 0; }
+  html.x-pdm .xqty { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--hair); }
+  .xqty__l { font: 400 var(--fs-l)/1.4 var(--f-h); letter-spacing: .24em; text-transform: uppercase; color: var(--t-d3); }
+  html.x-pdm .xqty .qty { width: 132px; height: 44px; }
+  /* footer beli terkunci (GPT B.5): varian · pengiriman | harga, lalu Tambah ke tas + Beli (44 px) */
+  html.x-pdm #pdFoot { order: 5; position: sticky; bottom: 0; z-index: 7; margin: auto 0 0; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--hair-2); background: var(--panel-solid); }
+  html.x-pdm #pdFoot > .detail { display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 12px; width: auto; height: auto; margin: 0; padding: 0 0 10px; border: 0; background: none; box-shadow: none; }
+  html.x-pdm #pdFoot .detail > * { padding: 0; }
+  html.x-pdm #pdFoot .detail__name, html.x-pdm #pdFoot .detail__act { display: none !important; }
+  html.x-pdm #pdFoot .detail__cols { display: grid !important; grid-auto-flow: row !important; grid-template-columns: minmax(0, 1fr) !important; grid-auto-columns: auto; gap: 3px; min-width: 0; }
+  html.x-pdm #pdFoot .detail__cols div { display: block; min-width: 0; }
+  html.x-pdm #pdFoot .detail__cols dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.x-pdm #pdFoot .detail__cols dd { display: block; margin: 0; white-space: normal; overflow: visible; }
+  html.x-pdm #pdFoot .detail__cols div + div dd { color: var(--t-d3); }
+  html.x-pdm #pdFoot .detail__price { display: flex !important; flex-direction: column-reverse; align-items: flex-end; gap: 2px; flex: none; margin: 0; padding: 0; border: 0; text-align: right; }
+  html.x-pdm #pdFoot .detail__price span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  html.x-pdm #pdFoot .buy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 0; }
+  html.x-pdm #pdFoot .buy .btn { height: 44px; }
+  html.x-pdm #pdAdd { width: auto; gap: 8px; padding: 0 12px; }
+  html.x-pdm .xadd__l { display: inline; font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+
+  /* Customize (pemilik 21 Des, no. 199): "pada step di tampilkan tab2nya di bagian bawah nav bar … user bisa klik step tab yang untuk
+     mundur atau maju. sampai ke step summary di terakhri. halaman masing2 jadi tidak scroll down." dan "tombol 3d tools dan enlarge
+     preview seharusnya hanya icon, dan berada di kanan atas bagian preview." Tab langkah 44 → pratinjau tetap → satu langkah → footer.
+     Satu kelompok pilihan bergambar terbuka sekaligus; kelompok lain satu baris (nama + pilihan saat ini). */
+  html.x-czm #czTabs { position: fixed; z-index: 36; left: 0; right: 0; top: var(--top-h); display: flex; height: var(--czt-h); margin: 0; padding: 0 6px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: var(--panel-solid); border-bottom: 1px solid var(--hair); }
+  html.x-czm #czTabs::-webkit-scrollbar { display: none; }
+  html:not(.x-czm) body > #czTabs { display: none; }   /* saat lembar Customize menutup: tab tidak menggeser halaman ke samping */
+  html.x-czm #czTabs button { flex: 1 0 auto; flex-direction: row; gap: 0; height: 100%; min-width: 44px; padding: 2px 8px 0; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  html.x-czm #czTabs button span { overflow: visible; }
+  html.x-czm #czTabs button i, html.x-czm #czTabs .cz-ind { display: none; }
+  /* no. 200: "harusnya bar/line di bawah category progression, bukan pindah": garis emas tumbuh dari tab pertama sampai langkah aktif */
+  html.x-czm #czTabs button::after { display: block; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left center; transition: transform var(--czd, .32s) var(--cze, cubic-bezier(.23, 1, .32, 1)) var(--czw, 0s); }   /* no. 204: --czw/--czd dari x10.js → ruas satu per satu */
+  html.x-czm #czTabs button:is(.is-on, .is-past)::after { transform: none; }
+  html.x-czm #czTabs button.is-done:not(.is-on) { color: var(--t-d2); }
+  /* no. 208: titik "langkah ini sudah diubah" dihapus (pemilik: "titik notif di category size shape material itu ga perlu ada? emang penting ya?");
+     kemajuan sudah terbaca dari garis emas di bawah tab */
+  html.x-czm .xczv { position: fixed; z-index: 34; left: 0; right: 0; top: calc(var(--top-h) + var(--czt-h)); height: var(--czv-h); display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); pointer-events: none; transition: height .45s cubic-bezier(.32, .72, 0, 1); }
+  html.x-czm .xczv > * { grid-area: 1 / 1; min-width: 0; pointer-events: auto; }
+  html.x-czm .panel { top: calc(var(--top-h) + var(--czt-h) + var(--czv-h)); bottom: 0; height: auto; border-width: 1px 0 0; border-radius: var(--box-r) var(--box-r) 0 0; transition: top .45s cubic-bezier(.32, .72, 0, 1), transform .6s var(--ease), opacity .4s; }
+  html.x-czm #czScroll > .ph { display: none; }
+  /* no. 200: judul langkah + garis pembatas. no. 202: "saat scroll 05 details back next, harusnya tidak ikut scroll": judul diam di atas lembar
+     saat isi digulir (lembar tanpa padding atas; jarak 20 px pindah ke judul sehingga judul tidak bergeser saat mulai diam) */
+  html.x-czm .cz__h { position: sticky; top: 0; z-index: 4; flex-wrap: wrap; row-gap: 8px; margin: 0; padding: 20px 0 12px; border-bottom: 1px solid var(--hair); background: var(--panel-solid); box-shadow: -20px 0 0 var(--panel-solid), 20px 0 0 var(--panel-solid); }
+  /* no. 201–202: Back · Next di ujung kanan judul (tab sebelumnya · berikutnya); di Summary jumlah unit di tempat Next.
+     Terlihat 28 px, daerah sentuh 44 px. Bila tidak muat satu baris (bahasa Indonesia di 320 px) tombol turun ke baris kedua, rata kanan; label tetap */
+  html.x-czm .cz-nav { display: inline-flex; flex: none; align-items: center; gap: 6px; margin: -2px 0 -2px auto; }
+  html.x-czm .cz-nb { position: relative; display: inline-flex; flex: none; align-items: center; gap: 6px; height: 28px; white-space: nowrap; padding: 0 10px 0 12px; border: 1px solid var(--hair-2); border-radius: var(--r); color: var(--t-d); font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .2em; text-transform: uppercase; touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; transition: transform .16s var(--ease), border-color .2s var(--ease); }
+  html.x-czm .cz-nb[data-cz-back] { padding: 0 12px 0 10px; }
+  html.x-czm .cz-nb::before { content: ''; position: absolute; inset: -8px -4px; }
+  html.x-czm .cz-nb > span { text-box: trim-both cap alphabetic; }
+  html.x-czm .cz-nb svg { flex: none; width: 11px; height: 11px; fill: none; stroke: var(--gold); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+  html.x-czm .cz-nb:active { transform: scale(.97); }
+  html.x-czm .cz-nb:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+  html.x-czm .cz-qty { height: 28px; grid-template-columns: 28px 22px 28px; border-radius: var(--r); }
+  html.x-czm .cz-qty > span { letter-spacing: 0; text-transform: none; }
+  html.x-czm .cz-qty button::before { inset: -8px -6px; }
+  html.x-czm .cz-qty button:active svg { transform: scale(.85); }
+  html.x-czm .panel__close { display: none; }   /* seperti Koleksi & Produk ponsel: keluar lewat navigasi; tidak menimpa kepala kelompok */
+  /* footer tepat di dasar layar, juga saat isi satu langkah lebih pendek dari lembar (sticky saja tidak cukup) */
+  html.x-czm #czScroll { display: flex; flex-direction: column; padding-top: 0; padding-bottom: 0; }
+  html.x-czm #czScroll > * { flex: none; }
+  html.x-czm #czFoot { margin-top: auto; }
+  html.x-czm .cz__sec { padding: 0 0 6px; }
+  html.x-czm .cz__sec + .cz__sec { border-top: 0; }
+  html.x-czm .cz__sub { margin: 6px 0 0; padding-top: 10px; }
+  html.x-czm .cz__h + .cz__sub { margin-top: 12px; padding-top: 0; }
+  /* no. 202: "pada details, kenapa ada 2 divider sebelum base form?" — tombol More details (tersembunyi di ponsel) berdiri di antara judul dan kelompok pertama */
+  html.x-czm .cz__h + .cz-adv + .cz__sub, html.x-czm .cz-bdx > .cz__sub:first-child { margin-top: 12px; padding-top: 0; border-top: 0; }
+  /* footer satu baris: estimasi · simpan · (Minta penawaran di langkah Summary) */
+  html.x-czm #czFoot { bottom: 0; margin-bottom: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); grid-template-columns: minmax(0, 1fr); grid-auto-flow: column; grid-auto-columns: auto; }
+  html.x-czm #czFoot [data-cz-quote] { display: none; }
+  html.x-czm.x-czlast #czFoot [data-cz-quote] { display: flex; height: 44px; }
+  /* kelompok pilihan: kepala 44 px bisa ditekan, kartu 4 kolom (gambar 44 px + nama 2 baris) */
+  /* no. 200: "semua tab harusnya sudah kebuka semua": semua kelompok terbuka, dipisah garis tipis v5 */
+  html.x-czm .cz-g { padding: 10px 0 12px; }
+  html.x-czm .cz-g > .cz-g__h { margin: 0 0 8px; }
+  html.x-czm .cz-g > .cz-g__h b { margin-left: auto; }   /* pilihan saat ini rata kanan */
+  /* no. 204: label kelompok utuh ("Varian rangka, headboard & kaki" di 320 px) — nama pilihan di kanan yang mengalah; nama itu juga tertulis di kartunya.
+     Lebar label tidak lagi bergantung pada panjang nama pilihan → tidak bergeser saat memilih */
+  html.x-czm .cz-g > .cz-g__h > span { flex-shrink: 0; max-width: 100%; }
+  html.x-czm .cz-adv { display: none; }   /* More details selalu terbuka di ponsel: tombol buka/tutup tidak diperlukan */
+  html.x-czm .cz-grid:has(> .cz-card) { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding-bottom: 0; }
+  html.x-czm .cz-grid > .cz-card { aspect-ratio: auto; min-height: 0; padding: 6px 3px 7px; }
+  html.x-czm .cz-grid > .cz-card .cz-card__f { width: 44px; height: 44px; margin: 0 auto; }
+  html.x-czm .cz-grid > .cz-card .cz-card__l { min-height: 0; padding: 5px 0 0; border-top: 0; }
+  html.x-czm .cz-grid > .cz-card .cz-card__l span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+  html.x-czm .cz-grid > .cz-card .cz-o__k { top: 4px; right: 4px; }
+  /* Ukuran: satu kolom ke bawah (no. 200: "seharusnya tidak di buat 2 kolom, 1 kolom ke bawah") */
+  html.x-czm .rng { height: 26px; margin: 0; }
+  /* Summary (no. 202): "estimate brakedown itu tampilan pertama di summary. lalu ada divider, lalu sumary detail, hanya utama saja. dan ada tombol
+     panah bawah untuk buka full rincian"; "jangan buat 3 kolom seperti itu. buat 1 per line seperti sebelumnya". Rincian estimasi → garis →
+     spesifikasi utama satu per baris (daftar v5) → panah rincian lengkap. Jumlah unit di judul; Ekspor PDF dan Minta penawaran di footer */
+  html.x-czm #cz-kirim > :is(.co-total, .cz__qty, [data-cz-quote], [data-cz-pdf]) { display: none; }
+  html.x-czm .cz-bdx, html.x-czm .cz-spec { display: block; }
+  html.x-czm .cz-bdx .bd { margin: 0; }
+  html.x-czm .cz-bdx .co-total { margin: 12px 0 6px; }
+  html.x-czm .cz-bdx .note { margin: 0; }
+  html.x-czm .cz-spec { margin-top: 16px; }
+  html.x-czm .cz__sum { margin: 0; }
+  html.x-czm .cz__sum:not(.is-all) > .is-more { display: none; }
+  html.x-czm .cz-sumall { display: inline-flex; margin: 12px 0 16px; touch-action: manipulation; }
+  html.x-czm .cz-sumall svg { transition: transform .2s var(--ease); }
+  html.x-czm .cz-sumall[aria-expanded="true"] svg { transform: rotate(-90deg); }
+
+  /* Profil: tujuan lain (Konsultasi, Kontak, Pengaturan, …) */
+  .xpf { display: block; margin-top: 24px; }
+  .xpf__i { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--hair); color: var(--t-d); font: 300 var(--fs-b)/1.3 var(--f); touch-action: manipulation; }
+  .xpf__i svg { width: 18px; height: 18px; flex: none; fill: none; stroke: var(--t-d2); stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; }
+  .xpf__i span { flex: 1 1 auto; }
+  .xpf__i .xpf__a { width: 14px; height: 14px; stroke: var(--t-d3); }
+  .xpf__i:active { background: var(--plate); }
+
+  /* Beranda: kartu ringkas 64–72 px di bawah navigasi, bisa ditekan (membuka produk) */
+  .detail, html.is-panel .detail { top: calc(var(--top-h) + 8px); left: 12px; right: 12px; width: auto; max-width: none; height: 68px; transform: none; }
+  .detail[role="link"] { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .16s var(--ease); }
+  .detail[role="link"]:active { transform: scale(.985); }
+}
+@media (min-width: 360px) and (max-width: 760px) { html.x-full #kGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 480px) and (max-width: 760px) { html.x-full #kGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 600px) and (max-width: 760px) { html.x-full #kGrid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { html.x-czm .panel, html.x-czm .xczv, html.x-czm #czTabs button::after, html.x-czm .cz-nb, html.x-czm .cz-sumall svg { transition: none; } }
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) { html.x-pdm .xpv__w, html.x-pdm #pd > .xpd__sh, .xpd__g::after { transition: none; } }
+/* Summary ponsel (no. 203): "estimate breakdown di paling bawah sudah tidak diperlukan lagi" — rincian estimasi sudah di atas isi Summary;
+   bar bawah = Ekspor · ♥ · Penawaran (lebar penuh sisanya) */
+@media (max-width: 760px) {
+  html.x-czm.x-czlast #czFoot { grid-template-areas: none; grid-template-columns: 40px 40px minmax(0, 1fr) !important; grid-auto-flow: row; }   /* !important: v5 ponsel memaksa 4 kolom */
+  html.x-czm.x-czlast #czFoot .cz__price { display: none; }
+  /* langkah lain: estimasi · ♥ rata kanan (dulu kolom kosong v5 menyisakan celah 16 px di kanan ♥) */
+  html.x-czm:not(.x-czlast) #czFoot { grid-template-areas: none; grid-template-columns: minmax(0, 1fr) auto !important; }   /* area v5 "price save room add" membuat 4 kolom */
+  html.x-czm.x-czlast #czFoot .xcz-pdf { grid-row: 1; grid-column: 1; }
+  html.x-czm.x-czlast #czFoot [data-cz-save] { grid-row: 1; grid-column: 2; }
+  html.x-czm.x-czlast #czFoot [data-cz-quote] { grid-row: 1; grid-column: 3; }
+}
+@media (max-width: 760px) and (hover: hover) and (pointer: fine) { html.x-czm .cz-nb:hover { border-color: var(--gold); } }
+
+/* 7 ------------------------------------------------ pilihan varian warna (revisi 5)
+   Pemilik 19 Des: "tulisan pada variant warna semua capital. saat di select, boxnya dibuat lebih terang, bukan hightligh saja."
+   Berlaku untuk tombol varian yang punya cakram warna (Selection, Advance, sub-varian, warna bantal). Ukuran huruf tetap v5;
+   hanya huruf kapital + sedikit jarak huruf. Kotak terpilih: latar jelas lebih terang dari kotak lain, garis emas v5 tetap. */
+.og--v .cz-o:has(> .cz-o__c) .cz-o__t > span, .og--v .cz-o:has(> .cz-o__c) .cz-o__d { text-transform: uppercase; letter-spacing: .06em; }
+.og--v .cz-o.is-on:has(> .cz-o__c) { background: rgba(255, 244, 228, .14); }
+.og--v .cz-o.is-on:has(> .cz-o__c) .cz-o__c { box-shadow: 0 0 0 2px rgba(64, 56, 47, .95), 0 0 0 3px var(--gold-hi); }   /* cincin cakram mengikuti latar kotak yang lebih terang */
+html[data-theme="light"] .og--v .cz-o.is-on:has(> .cz-o__c) { background: rgba(255, 253, 248, .95); }
+html[data-theme="light"] .og--v .cz-o.is-on:has(> .cz-o__c) .cz-o__c { box-shadow: 0 0 0 2px rgba(255, 253, 248, .95), 0 0 0 3px var(--gold-hi); }
+/* 6b. pilihan bahan ponsel (GPT B.5): dua kolom 320–359 px, tiga kolom 360 px ke atas, tiap pilihan ≥ 44 px */
+@media (max-width: 760px) { html.x-pdm .og--v { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.x-pdm .og--v > * { min-height: 44px; } }
+@media (max-width: 359.98px) {
+  html.x-pdm .og--v { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.x-pdm #pdPSel > .xqty, html.x-pdm #pdPSel > #pdActs { grid-column: 1 / -1; }   /* Jumlah dan Advance tidak muat sebaris: bertumpuk */
+  html.x-pdm #pdPSel > #pdActs { padding-top: 0; }
+  .top .rail__label, .top .rail__s { letter-spacing: .05em !important; }   /* 320 px: COLLECTION muat di kolomnya (ukuran huruf tetap) */
+}
+
+/* 7. Customize kabinet — no. 205–206 (pemilik 21 Des): "lock position, benar tampak depan line draw tetap di atas, sisanya gulir bawah,
+   dan samping pertab". Tampak depan + Semua kolom + sub tab menempel tepat di bawah judul langkah (ponsel) / tab langkah (laptop);
+   isi sub tab bergeser ke samping (app.js kxTabGo). Ukuran huruf memakai token v5 yang sudah ada. */
+.kx-pin { position: sticky; top: var(--kx-top, 0px); z-index: 3; padding-top: 4px; background: var(--panel-solid); box-shadow: -20px 0 0 var(--panel-solid), 20px 0 0 var(--panel-solid); }
+#czScroll[data-kx-free] .kx-pin { position: static; }   /* layar pendek (app.js kxPinTop) */
+.kx-pin .kx-ed__bar { flex-wrap: wrap; row-gap: 6px; min-height: 28px; margin-bottom: 10px; }
+.kx-pin .kx-ed__bar > span, .kx-pin .kx-ed__bar > em { margin-left: auto; }
+.kx-pin .kx-ed__bar > .kx-cols { display: inline-flex; align-items: center; gap: 10px; letter-spacing: normal; text-transform: none; padding-top: 0; }
+.kx-cols > span { font: 400 var(--fs-l)/1 var(--f-h); letter-spacing: .24em; text-transform: uppercase; color: var(--t-d3); padding-top: 1px; }   /* gaya label sama seperti v5.css .kx-ed__bar > span */   /* label + tombol jumlah kolom tidak terpisah saat baris terlipat */
+.kx-all { position: relative; flex: none; display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border: 1px solid var(--hair-2); border-radius: var(--r-s); color: var(--t-d2); font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; touch-action: manipulation; transition: color .3s, border-color .3s, background .3s; }
+.kx-all::before { content: ''; position: absolute; inset: -8px -4px; }   /* daerah sentuh 44 px */
+.kx-all.is-on { border-color: var(--gold); background: var(--gold-a); color: var(--gold-hi); }
+.kx-all:active { transform: scale(.97); }
+.kx-all:focus-visible, .kx-col:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.kx-pin .kx-col { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.kx-tabs { display: flex; margin: 10px 0 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; border-bottom: 1px solid var(--hair); }
+.kx-tabs::-webkit-scrollbar { display: none; }
+.kx-tabs button { position: relative; flex: 1 0 auto; height: 44px; padding: 0 10px; color: var(--t-d3); font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: color .3s; }
+.kx-tabs button::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform .32s cubic-bezier(.23, 1, .32, 1); }
+.kx-tabs button.is-on { color: var(--t-d); }
+.kx-tabs button.is-on::after { transform: none; }
+.kx-tabs button:focus-visible { outline: 1px solid var(--gold); outline-offset: -3px; }
+@media (hover: hover) and (pointer: fine) { .kx-tabs button:hover, .kx-all:hover { color: var(--t-d); } }
+.kx-pane { touch-action: pan-y; }
+.kx-pane > .kx-sub:first-child > .kx-h:first-child, .kx-pane > .cz-g:first-child { margin-top: 14px; }
+.kx-lay:not([data-g="layout"]) .kx-pin { padding-bottom: 10px; border-bottom: 1px solid var(--hair); }
+.kx-note { margin: 16px 0 6px; font: 400 var(--fs-b)/1.6 var(--f); color: var(--t-d2); }
+.cz-card.is-part { border-style: dashed; border-color: var(--gold); }   /* aksesori terpasang di sebagian kolom (Semua kolom) */
+@media (prefers-reduced-motion: reduce) { .kx-tabs button::after, .kx-all { transition: none; } }
+
+/* notifikasi preset yang mengubah ukuran: Batal · Ganti penuh · Pertahankan ukuran (tidak hilang sendiri) */
+.cz-ask { position: fixed; left: 50%; top: 22px; z-index: 92; width: min(460px, calc(100vw - 24px)); padding: 16px 18px 14px; box-sizing: border-box; color: var(--t-d); opacity: 0; transform: translate(-50%, 12px); transition: opacity .3s var(--ease), transform .3s var(--ease); }
+.cz-ask.is-on { opacity: 1; transform: translate(-50%, 0); }
+.cz-ask p { margin: 0; font: 400 var(--fs-b)/1.6 var(--f); }
+.cz-ask .cz-ask__n { margin-top: 6px; color: var(--t-d2); }
+.cz-ask__a { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.cz-ask__b { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border: 1px solid var(--hair-2); border-radius: var(--r-s); color: var(--t-d2); font: 400 var(--fs-s)/1.3 var(--f-h); letter-spacing: .16em; text-transform: uppercase; touch-action: manipulation; transition: color .3s, border-color .3s, background .3s; }
+.cz-ask__b.is-main { border-color: var(--gold); color: var(--gold-hi); }
+.cz-ask__b:disabled { opacity: .35; cursor: default; }
+.cz-ask__b:not(:disabled):active { transform: scale(.97); }
+.cz-ask__b:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .cz-ask__b:not(:disabled):hover { color: var(--t-d); border-color: var(--gold); } }
+@media (max-width: 760px) { .cz-ask { top: 70px; } }
+@media (prefers-reduced-motion: reduce) { .cz-ask { transition: opacity .2s; transform: translate(-50%, 0); } }
+
+/* ============ 8. Kartu pilihan Customize ponsel — no. 207 ============
+   Pemilik 21 Des: "gambar di setiap kotak ini. seharusnya lebih turun, marginnya ga tepat. jarak antar kotak > icon >tulisan > kotak bawah,
+   tidak sejarar." dan "kategori besar iconnya di buat lebih besar, dan kotaknya lebih tebal, seating, tabels cabinets beds".
+   Dulu: tempat tulisan dipatok 44 px dengan tulisan di tengahnya → ikon terdorong ke atas, jarak ikon→tulisan & tulisan→bawah ±22 px,
+   tepi atas→kotak ikon 7 px. Kini isi kartu: tepi atas · ikon · tulisan · tepi bawah berjarak sama (terlihat ±14 px; 18 px di kategori besar),
+   dan ikon berdiri di garis dasar kotak ikonnya (batas tinta tiap gambar diukur app.js czInk → --x0 --y0 --x1 --y1), jadi furnitur
+   sebaris berdiri sejajar dan furnitur pendek (TV, sideboard) tidak lagi melayang di tengah. Ukuran dan letak mendatar ikon biasa sama dengan dulu.
+   Jarak terlihat = padding + ruang huruf (±2 px di atas huruf kapital dan di bawah garis dasar tulisan). Hanya ponsel; laptop tidak berubah. */
+html.x-czm .cz-grid > .cz-card { padding: 7px 3px 11px; }
+html.x-czm .cz-grid > .cz-card .cz-card__l { height: auto; min-height: 0; padding: 9px 0 0; justify-content: flex-start; }
+html.x-czm .cz-grid > .cz-card .cz-card__f { container-type: size; }
+/* kotak biasa: ukuran & letak mendatar gambar sama seperti dulu (kotak 38 px), hanya diturunkan sampai dasar tintanya di garis dasar.
+   Komposisi gambar detail (tepi pintu + gagang, sudut top) tidak bergeser ke samping. */
+html.x-czm .cz-grid > .cz-card .cz-card__m {
+  --mx: 3px; --my: 3px;
+  inset: var(--my) var(--mx);
+  --b: calc(100cqw - 2 * var(--mx));
+  -webkit-mask-size: var(--b) var(--b); mask-size: var(--b) var(--b);
+  -webkit-mask-position: 50% calc(var(--b) * (1 - var(--y1, 1))); mask-position: 50% calc(var(--b) * (1 - var(--y1, 1)));
+}
+/* kategori besar: kotak ikon 64 × 52; siluet furnitur diskalakan sampai memenuhi 64 × 44 (±1,9 × lebih besar) dan berdiri di garis dasar;
+   kotak kartu lebih tinggi (106 px, kartu lain 85 px) */
+html.x-czm .cz-g[data-g="_cat"] .cz-grid > .cz-card { padding: 13px 3px 15px; }
+html.x-czm .cz-g[data-g="_cat"] .cz-grid > .cz-card .cz-card__f { width: min(64px, 100%); height: 52px; }
+html.x-czm .cz-g[data-g="_cat"] .cz-grid > .cz-card .cz-card__l { padding-top: 12px; }
+html.x-czm .cz-g[data-g="_cat"] .cz-grid > .cz-card .cz-card__m {
+  --mx: 0px; --my: 4px;
+  --iw: calc(var(--x1, 1) - var(--x0, 0)); --ih: calc(var(--y1, 1) - var(--y0, 0));
+  --s: min(calc((100cqw - 2 * var(--mx)) / var(--iw)), calc((100cqh - 2 * var(--my)) / var(--ih)));
+  -webkit-mask-size: var(--s) var(--s); mask-size: var(--s) var(--s);
+  -webkit-mask-position: calc((100cqw - 2 * var(--mx)) / 2 - var(--s) * (var(--x0, 0) + var(--x1, 1)) / 2) calc(100cqh - 2 * var(--my) - var(--s) * var(--y1, 1));
+  mask-position: calc((100cqw - 2 * var(--mx)) / 2 - var(--s) * (var(--x0, 0) + var(--x1, 1)) / 2) calc(100cqh - 2 * var(--my) - var(--s) * var(--y1, 1));
+}
+
+/* no. 207 lanjutan: gambar garis kabinet (SVG) memakai kotak ikon yang sama dengan gambar (38 px, 3 px dari tepi kotak ikon);
+   skala dan letaknya diatur app.js czSvgFit (berdiri di garis dasar, setinggi ikon tertinggi). */
+html.x-czm .cz-grid > .cz-card .cz-card__f > .kx { inset: 3px; width: calc(100% - 6px); height: calc(100% - 6px); }
+/* contoh warna/bahan: kotak 34 px berdiri di garis dasar yang sama → tepi atas · contoh · tulisan · tepi bawah berjarak sama (±14 px terlihat) */
+html.x-czm .cz-grid > .cz-card .cz-sw { inset: 7px 5px 3px; }
+
+/* ============ 9. Customize ponsel — no. 208 ============
+   Pemilik 21 Des: "drawer height tidak perlu ada (even, dan graduated) / colom 2 witdht juga tidak perlu ada / pada size, buat semua tampil
+   tanpa scroll. / all comons dan columns itu seharusnya bisa naik lagi.. agar bisa tambah space di bagian detail." · "kenapa garis2 pada icon
+   tipis2 ga keliatan apa2? pustus2 pada tampilan light?" · "titik notif di category size shape material itu ga perlu ada? emang penting ya?" */
+
+/* a. (no. 208: garis ikon ditebalkan dengan 5 lapis masker bergeser) — diganti bagian 10 no. 209: pemilik "malah ketebelan" */
+
+/* b. All columns + tampak depan naik: tepat di bawah judul langkah (dulu 26 px di bawah garis judul, kini 10 px), jarak di dalam pin dirapatkan
+      (baris tombol → tampak depan 6 px, nomor kolom → sub tab 4 px) → ruang isi sub tab bertambah ±30 px */
+html.x-czm .pane[data-pane="customize"] .cz__h:has(+ .kx-lay) { margin-bottom: 0; }
+html.x-czm .cz__h + .kx-lay { padding-top: 6px; }
+html.x-czm .kx-pin .kx-ed__bar { margin-bottom: 6px; }
+html.x-czm .kx-tabs { margin-top: 4px; }
+
+/* c. Ukuran tanpa gulir: tiap ukuran satu baris — nama · penggeser · nilai, batas min/maks tepat di bawah ujung penggeser.
+      Kolom nama ≥ 84 px (kata terpanjang "(TERTINGGI)" 80 px; nama panjang turun baris per kata), kolom nilai 48 px ("400 cm" 36 px) → semua penggeser sejajar. Tinggi tiap ukuran 95 → ±48 px (3 ukuran: 285 → ±145 px). Ukuran huruf tetap. */
+html.x-czm #cz-ukuran .cz-g:has(> .rng) { display: grid; grid-template-columns: minmax(84px, 26%) minmax(0, 1fr) 48px; grid-template-rows: minmax(28px, auto) auto; column-gap: 12px; align-items: center; padding: 6px 0 4px; }
+html.x-czm #cz-ukuran .cz-g:has(> .rng) > .cz-g__h { display: contents; }
+html.x-czm #cz-ukuran .cz-g:has(> .rng) > .cz-g__h > span { grid-area: 1 / 1; min-width: 0; white-space: normal !important; overflow: visible; text-overflow: clip; }   /* nama tidak pernah terpotong: turun baris (v5.css memaksa nowrap dengan !important) */
+html.x-czm #cz-ukuran .cz-g:has(> .rng) > .cz-g__h > b { grid-area: 1 / 3; margin: 0; text-align: right; white-space: nowrap; }
+html.x-czm #cz-ukuran .cz-g:has(> .rng) > .rng { grid-area: 1 / 2; height: 28px; }
+html.x-czm #cz-ukuran .cz-g:has(> .rng) > .rng__ends { grid-area: 2 / 2; margin: 0; }
+
+/* ============ 10. Customize ponsel — no. 209 ============
+   Pemilik 22 Des, dengan gambar kotak Category / Sub category Beds: "duh untuk garis icon pada gambar  malah ketebelan. ukuran2nya ga
+   proporsional secara mata." Ikon digambar ulang app.js (czRend) seukuran kotaknya per piksel layar: garis sama tebal & tidak putus,
+   ikon jenis seimbang menurut luasnya. Gambar ulang sudah memuat letak & skala → satu lapis masker seukuran kotak. */
+html.x-czm .cz-g[data-g] .cz-grid > .cz-card .cz-card__m.is-r { -webkit-mask: var(--m) 0 0 / 100% 100% no-repeat; mask: var(--m) 0 0 / 100% 100% no-repeat; }
+/* sub-kategori: kotak ikon 52 × 38 → furnitur pipih (daybed, TV, bangku) boleh lebih lebar daripada yang tinggi; tinggi kartu tetap */
+html.x-czm .cz-g[data-g="_sub"] .cz-grid > .cz-card .cz-card__f { width: min(52px, 100%); }
+html.x-czm .cz-g[data-g="_sub"] .cz-grid > .cz-card .cz-card__m { --mx: 0px; }
+
+/* ============ 11. Bar alat panggung — no. 210–211 ============
+   no. 210 (pemilik 22 Des): "seharusnya ga boleh berubah bentuk." Bar selalu satu baris, urutan dan nama alat tetap, sama di semua halaman.
+   no. 211 (pemilik 22 Des, dengan gambar bar yang sesak): "jadi jelek amat. ga ada ruang nafas. kecilkan tulisannya, perbesar iconnya."
+   Laptop: ikon 22px (dulu 18), nama alat 7px (dulu 8,5; diperkecil atas permintaan pemilik), bar 58px. Lebar tiap alat (--tw) dibagi
+   rata dari ruang tersempit di lebar layar itu (x10.js fitBar), jadi celah antar nama selebar mungkin dan bar sama di beranda, Koleksi,
+   produk dan Customize. Ponsel (bar ikon) tidak berubah. */
+@media (min-width: 761px) {
+  .tools { height: 58px; padding: 0 6px; }
+  .tool { gap: 6px; }
+  .tool svg { width: 22px; height: 22px; }
+  .tool__l { font-size: 7px; letter-spacing: 0.1em; }
+  .tools .tool:not(.tool--z) { min-width: var(--tw, 56px); padding: 0 2px; }
+  .tools .tool--z { min-width: 36px; padding: 0 2px; }
+  /* hanya di ruang tersempit (sekitar 761–850 px, karena rel Info halaman produk ikut dihitung): huruf lebih rapat (ukurannya sama),
+     tombol − / + dan sekat sebelum Reset lebih sempit */
+  .tools.is-tight2 { padding: 0 4px; }
+  .tools.is-tight2 .tool__l { letter-spacing: .04em; }
+  .tools.is-tight2 .tool--z { min-width: 32px; }
+  .tools.is-tight2 .tool[data-tool="reset"] { margin-left: 7px; }
+  .tools.is-tight2 .tool[data-tool="reset"]::before { left: -4px; }
+}
+
+/* ============ 12. Gerak kotak — no. 211–212 ============
+   Pemilik 22 Des: "saat buka box kiri, dan tools 3d ini geser, seharusnya pakai keyframe, tidak loncat" dan "saat collection box terbuka
+   juga keyframe, jadi dari kiri ke kanan, lalu saat buka custom, box collection keyframe lagi keluar, baru buka box custom, semua box
+   keluar masuk harus secara visual dilihat natural."
+   Arah tetap: kotak kiri masuk dan keluar lewat kiri, kotak kanan lewat kanan; bar alat bergeser bersama panel kiri (x10.js barGlide).
+   Pindah dari satu halaman panel ke halaman panel lain (Collection → Customize): html.x-swap (app.js swapOpen) membawa panel kiri keluar
+   ke kiri dan kotak kanan keluar ke kanan (0.45 s); sesudah itu isi berganti dan keduanya masuk lagi dengan gerak buka panel v5
+   (1 s, --ease). Kotak tab kanan atas halaman produk (≥ 1100 px) masuk dari kanan dan keluar ke kanan (x10.js xrtSet). */
+@media (min-width: 761px) {
+  html.x-swap .panel.is-open, html.lay3.x-swap .panel.is-open { transform: translateX(calc(-100% - var(--edge) - 20px)); transition: transform 0.45s cubic-bezier(.65, 0, .35, 1); pointer-events: none; }
+  html.x-swap :is(.xr:not(.is-empty), .xrt.is-on, .xrail) { transform: translateX(calc(100% + var(--edge) + 20px)); transition: transform 0.45s cubic-bezier(.65, 0, .35, 1), opacity .3s; pointer-events: none; }
+  html.x-swap :is(.picker, .adv, #kFltBox) { opacity: 0 !important; transform: translateX(-24px) !important; transition: opacity .25s, transform 0.45s cubic-bezier(.65, 0, .35, 1) !important; pointer-events: none !important; }
+  .xr { transition: opacity .45s var(--ease), transform 1s var(--ease), visibility 0s; }
+}
+@media (min-width: 1100px) {
+  .xrt.is-on { animation: x10-in-r 1s var(--ease) backwards; }   /* backwards: sesudah masuk, transform kembali milik CSS biasa (x-swap bisa mendorongnya keluar) */
+  .xrt.is-on.is-out { animation: x10-out-r 0.45s cubic-bezier(.65, 0, .35, 1) both; pointer-events: none; }
+}
+@media (min-width: 761px) and (max-width: 1099.98px) {
+  html.x-pdr .xrail { animation: x10-in-r .8s var(--ease) backwards; }   /* rel Info halaman produk masuk dari kanan; keluarnya: salinan sementara (x10.js ghostOut) */
+}
+@keyframes x10-in-r { from { transform: translateX(calc(100% + var(--edge) + 20px)); } }
+@keyframes x10-out-r { to { transform: translateX(calc(100% + var(--edge) + 20px)); } }
+@media (prefers-reduced-motion: reduce) {
+  .xrt.is-on, .xrt.is-on.is-out, html.x-pdr .xrail { animation: none; }
+  html.x-swap .panel.is-open, html.x-swap :is(.xr, .xrt, .xrail) { transition: none; }
+}
+
+/* 14 ----------------------------------------------- checkout baru (pemilik no. 223–224, 23 Des: "jalur tamu di buka. baik build dulu sekarang")
+   CO-15 isian bersama: label di atas kotak, "(opsional)", tanda * wajib, keterangan & pesan kesalahan di bawah kotak.
+   CO-16/17 Kontak tamu & member, CO-11 buku alamat, CO-12 Pesanan saya & Lacak, CO-10 Profil › Akun. Ukuran huruf memakai token yang ada. */
+.fld--x > span { display: flex; align-items: baseline; gap: 4px; }
+.fld--x > span label { cursor: pointer; }
+.fld__o { font-style: normal; text-transform: none; letter-spacing: .02em; color: var(--t-d3); }
+.fld__q { font-style: normal; color: var(--gold-hi); }
+.fld__h { font: 300 var(--fs-s)/1.45 var(--f); font-style: normal; color: var(--t-d3); }
+.fld__e { font: 300 var(--fs-s)/1.35 var(--f); font-style: normal; color: var(--err); }
+.fld--x.is-err::after { content: none; }
+.fld.is-err select, .co-ov .fld.is-err :is(input, select, textarea) { border-color: var(--err); }
+.fld-key { margin: 0; }
+.check .fld__o { margin-left: 2px; }
+.co-tel__in input { flex: 1; min-width: 0; border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+.au { display: grid; gap: 12px; }
+.au .or { margin: 0; }
+/* 1 Kontak: tamu paling atas, Masuk jalur kedua */
+.co-or { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid var(--hair); }
+.co-or > span { font: 300 var(--fs-b)/1.4 var(--f); color: var(--t-d2); }
+.co-or .btn { flex: none; width: auto; min-width: 120px; }
+.co-known { margin: -4px 0 0; }
+.co-known[hidden] { display: none; }
+.co-known .co-link { min-height: 0; padding: 14px 0; margin: -14px 0; vertical-align: baseline; }
+/* 2 alamat: Ubah per alamat tersimpan, titik peta opsional */
+.co-addr-w { position: relative; }
+.co-addr-w .addr { padding-right: 76px; }
+.co-addr__ed { position: absolute; top: 9px; right: 10px; }
+.co-addr__ed::after { content: ''; position: absolute; inset: -9px -6px; }
+.co-mapl { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.co-mapl .note { margin: 0; }
+.co-acc .fld { margin-top: 2px; }
+#pfBody .co-seg { display: flex; flex-wrap: wrap; gap: 4px; padding: 0; border: 0; background: none; }
+#pfBody .co-seg button { height: 44px; min-width: 44px; padding: 1px 12px 0; border: 1px solid var(--hair-2); border-radius: var(--r-s); background: var(--bg); color: var(--t-d2); transition: border-color .25s, background .25s, color .25s; }
+#pfBody .co-seg button.is-on { border-color: var(--gold); background: var(--gold-a); color: var(--t-d); }
+#pfBody .co-find .fld__in input { padding-right: 118px; }
+#pfBody .co-acc__r { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+#pfBody .co-af { margin-bottom: 18px; }
+/* sesudah bayar: simpan data tamu */
+.co-save { display: grid; gap: 12px; width: 100%; padding: 16px; border: 1px solid var(--gold); border-radius: var(--co-r, var(--r)); background: var(--gold-a); text-align: left; }
+.co-save .sh { margin: 0; }
+.co-perks { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font: 300 var(--fs-b)/1.5 var(--f); color: var(--t-d2); }
+.co-save .au .btn { width: 100%; }
+.co-saved { width: 100%; }
+/* Profil: masuk, lacak tanpa akun, daftar & rincian pesanan, alamat, akun */
+.pf-in { margin-bottom: 18px; }
+.pf-in .txt { margin-bottom: 12px; }
+.pf-look { display: grid; gap: 12px; margin: 0 0 22px; }
+.pf-look .sh, .pf-look .txt { margin: 0; }
+.pf-who { margin: -6px 0 16px; color: var(--t-d2); }
+.pf-dev { margin: 0 0 8px; }
+.pf-o { cursor: pointer; }
+.pf-o__n { padding: 0; text-align: left; font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; }
+.pf-o__n:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .pf-o:hover .pf-o__n { color: var(--gold-hi); } }
+.pf-back { margin: -6px 0 10px; }
+.pf-back svg { transform: rotate(90deg); }
+.pf-od { display: grid; gap: 18px; }
+.pf-od__h { display: grid; justify-items: start; gap: 6px; }
+.pf-od__h .note { margin: 0; }
+.pf-od__id { font: 400 var(--fs-h)/1.3 var(--f-h); letter-spacing: var(--ls-h); color: var(--t-d); font-variant-numeric: tabular-nums; }
+.pf-sec { display: grid; gap: 10px; }
+.pf-sec .sh { margin: 0; }
+.pf-sec .list { margin: 0; }
+.pf-none { color: var(--t-d3); }
+.pf-kv a, .pf-od .kv a { color: var(--gold-hi); text-decoration: underline; text-underline-offset: 3px; }
+.pf-ev { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pf-ev li { display: grid; gap: 2px; padding-left: 12px; border-left: 1px solid var(--hair-2); }
+.pf-ev b { font: 400 var(--fs-b)/1.4 var(--f); color: var(--t-d); }
+.pf-ev span { font: 300 var(--fs-s)/1.4 var(--f); color: var(--t-d3); font-variant-numeric: tabular-nums; }
+.pf-acts { display: grid; gap: 10px; justify-items: start; }
+.pf-acts .co-acts { width: 100%; }
+.pf-acts .txt { margin: 0; }
+.pf-ad__acts { margin: 6px 0 12px 26px; }
+.pf-ad__q { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 12px 26px; font: 300 var(--fs-b)/1.4 var(--f); color: var(--t-d2); }
+.pf-ad__q > span { margin-right: 4px; }
+.pf-acc { display: grid; gap: 12px; margin-bottom: 8px; }
+.pf-row { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--hair); }
+.pf-row .sh, .pf-row .note { margin: 0; }
+.pf-row__v { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font: 300 var(--fs-b)/1.4 var(--f); color: var(--t-d2); }
+.pf-row__v b { font-weight: 400; color: var(--t-d); font-variant-numeric: tabular-nums; }
+.pf-row__v .mini { flex: none; }
+#pdSpec dd a { color: var(--gold-hi); text-decoration: underline; text-underline-offset: 3px; }
+/* sasaran sentuh 44 px di ponsel & layar sentuh (aturan tetap): isian & tombol checkout yang di laptop 40 px. Huruf tidak berubah. */
+@media (max-width: 760px), (pointer: coarse) {
+  .co-ov .fld input, .co-ov .fld select, .co-ov .co-promo__in input, .co-ov .btn--gold, .co-ov .btn--line, .co-ov .btn--ghost { height: 44px; }
+  .co-ov .fld textarea { min-height: 44px; }
+  /* Profil (masuk, Lacak, alamat, akun): isian, tombol dan tab juga 44 px di ponsel (ditemukan 40 px saat uji no. 225) */
+  #pfBody .fld input, #pfBody .fld select, #pfBody .btn--gold, #pfBody .btn--line, #pfBody .btn--ghost, #pfBody .pf-tabs button { height: 44px; }
+  /* huruf isian 16 px (pemilik no. 225, 23 Des: "ya izin. tapi perhatikan setiap kotak tidak tertabrak"): Safari iOS tidak
+     memperbesar halaman saat kotak isian dipilih. Hanya teks di dalam kotak isian; label, tombol dan huruf lain tetap. */
+  .fld input, .fld select, .fld textarea, .co-ov .co-promo__in input { font-size: 16px; }
+  .fld input::placeholder, .fld textarea::placeholder, .co-ov .co-promo__in input::placeholder { font-size: 16px; }
+  /* awalan +62 bagian dari nomor yang diketik di kotak yang sama → ukuran sama dengan angkanya */
+  .co-tel__in > b { font-size: 16px; }
+}
+/* kotak cari wilayah: tombol Lokasi saya di tengah tinggi kotak; jarak teks ke tombol diatur app.js (findGap) dari lebar tombol */
+.co-ov .co-find .fld__in .fld__act, #pfBody .co-find .fld__in .fld__act { top: 50%; translate: 0 -50%; }
+/* rincian pesanan: alamat hanya dibaca (bukan pilihan) → tanpa bulatan pilih & tanda Utama */
+.pf-sec .addr { grid-template-columns: minmax(0, 1fr); }
+.pf-sec .addr > i, .pf-sec .addr > span:empty, .pf-sec .addr .tag--gold { display: none; }
+
+/* Uji data ekstrem (pemilik 24 Des, no. 227: "uji data ekstreme"): nama barang & varian yang panjang tidak dipotong satu baris
+   ("VAZRA -RECHARGEABLE USB T…") — dibungkus ke baris berikut di tas, checkout, pesanan, simpanan, Profil (guideline §04). */
+.list__n { white-space: normal; align-items: flex-start; flex-wrap: wrap; row-gap: 4px; }
+.list__n > span:first-child, .list__n .pf-o__n > span { overflow-wrap: anywhere; }
+.list__v { white-space: normal; overflow-wrap: anywhere; }
+/* no. 227 uji data ekstrem: Alamat lengkap (dan kotak teks lain) ikut memanjang sesuai isi — alamat 300 huruf terbaca utuh di ponsel */
+.fld textarea { field-sizing: content; }
+
+/* no. 228 rincian pesanan: tombol yang menuju HIG — jadwal kirim, pengembalian (hanya warna standar), laporan masalah & garansi,
+   nilai pesanan, ongkir yang ditagih kemudian. Huruf memakai ukuran yang sudah ada (tidak ada ukuran baru). */
+.pf-hb { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.pf-hb .btn { flex: 1 1 180px; }
+.pf-form { gap: 12px; padding: 16px; border: 1px solid var(--hair-2); border-radius: var(--co-r, var(--r)); }
+.pf-form .txt, .pf-form .note, .pf-form .check, .pf-form .fld { margin: 0; }
+.pf-form .co-acts { margin-top: 4px; }
+.pf-lab { margin: 0 0 -4px; font: 400 var(--fs-l)/1.3 var(--f-h); letter-spacing: .24em; text-transform: uppercase; color: var(--t-d3); }   /* sama dengan judul isian (.fld > span) */
+.pf-ch { padding: 0; }
+.pf-ch .co-ch__b { justify-content: center; padding: 0 14px; }
+.pf-no { color: var(--t-d3); }
+.pf-date { max-width: 240px; }
+.pf-files { display: grid; gap: 8px; justify-items: start; }
+.pf-file { position: relative; overflow: hidden; }
+.pf-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pf-file:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+.pf-thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pf-thumbs li { position: relative; display: grid; place-items: center; width: 72px; height: 72px; border: 1px solid var(--hair-2); border-radius: var(--co-r, var(--r)); overflow: hidden; background: var(--gold-a); }
+.pf-thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.pf-thumbs span { padding: 4px; font: 300 var(--fs-s)/1.2 var(--f); color: var(--t-d2); overflow-wrap: anywhere; text-align: center; }
+.pf-thumbs__x { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 36px; height: 36px; color: var(--t-d); background: color-mix(in srgb, var(--bg, #0f0c0a) 70%, transparent); border-bottom-left-radius: var(--co-r, var(--r)); }
+.pf-thumbs__x::after { content: ''; position: absolute; inset: -4px; }
+.pf-thumbs__x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.pf-stars { display: flex; gap: 2px; margin: 0 0 0 -10px; }
+.pf-stars > * { display: grid; place-items: center; width: 44px; height: 44px; color: var(--t-d3); }
+.pf-stars svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linejoin: round; transition: color .2s var(--ease), fill .2s var(--ease), transform .15s var(--ease); }
+.pf-stars .is-on { color: var(--gold-hi); }
+.pf-stars .is-on svg { fill: currentColor; }
+.pf-stars button:active svg { transform: scale(.9); }
+@media (hover: hover) and (pointer: fine) { .pf-stars button:hover { color: var(--gold-hi); } }
+.pf-pv { color: var(--t-d3); }
+@media (prefers-reduced-motion: reduce) { .pf-stars svg { transition: none; } }
+.pf-sec .pf-row__v .mini { position: relative; }
+.pf-sec .pf-row__v .mini::after { content: ''; position: absolute; inset: -9px -6px; }   /* sasaran sentuh 44 px tanpa mengubah tampilan */
+.pf-form:focus:not(:focus-visible) { outline: none; }
+
+/* ---- no. 229–230 Profil (pemilik 24 Des): tab Garansi & Disimpan, pesanan berjalan, invoice dari HIG, data perusahaan, Data saya ---- */
+/* tab: 5–6 tab jadi dua baris (3 + 3, atau 3 + 2 yang mengisi lebar penuh); huruf tidak berubah */
+.pf-tabs[data-n="1"] { grid-template-columns: minmax(0, 1fr); }
+.pf-tabs[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf-tabs[data-n="3"], .pf-tabs[data-n="6"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pf-tabs[data-n="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pf-tabs[data-n="5"] button { grid-column: span 2; }
+.pf-tabs[data-n="5"] button:nth-child(n+4) { grid-column: span 3; }
+.pf-grp { margin: 4px 0 0; }
+.pf-grp + .list { margin-bottom: 18px; }
+/* tindakan di baris daftar: jarak 12 px supaya sasaran sentuh 44 px tidak saling menimpa */
+#pfBody .list__acts { flex-wrap: wrap; gap: 18px 12px; margin-top: 8px; }
+#pfBody .list__acts .mini { position: relative; }
+#pfBody .list__acts .mini::after { content: ''; position: absolute; inset: -9px -6px; }
+.pf-inv__r { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Garansi per barang */
+.pf-w > li { align-items: start; }
+.pf-w__kv { margin: 6px 0 0; grid-template-columns: minmax(0, 1fr) auto; }
+.pf-w__kv dt, .pf-w__kv dd { min-height: 0; padding: 7px 0; }
+.pf-w__kv dd { font-variant-numeric: tabular-nums; }
+.pf-w__q { margin: 6px 0 0; }
+.pf-w__q a, .pf-w__n a { color: var(--gold-hi); text-decoration: underline; text-underline-offset: 3px; }
+.pf-w__n { margin: 14px 0 0; }
+.pf-care { margin-top: 12px; }
+.pf-care summary { display: inline-flex; align-items: center; min-height: 32px; font: 400 var(--fs-s)/1 var(--f-h); letter-spacing: .16em; text-transform: uppercase; color: var(--t-d2); cursor: pointer; list-style: none; }
+.pf-care summary::-webkit-details-marker { display: none; }
+.pf-care summary::after { content: ''; width: 5px; height: 5px; margin: -2px 0 0 8px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(45deg); transition: transform .2s var(--ease); }
+.pf-care[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.pf-care ul { display: grid; gap: 6px; margin: 6px 0 0; padding: 0 0 0 14px; font: 300 var(--fs-b)/1.6 var(--f); color: var(--t-d2); }
+.pf-care li { list-style: disc; }
+@media (hover: hover) and (pointer: fine) { .pf-care summary:hover { color: var(--t-d); } }
+@media (prefers-reduced-motion: reduce) { .pf-care summary::after { transition: none; } }
+/* Akun */
+.pf-co { display: grid; gap: 12px; }
+.pf-co .note { margin: 0; }
+.pf-data { margin-top: 2px; }
+@media (max-width: 760px), (pointer: coarse) {
+  #pfBody .pf-row .check { min-height: 44px; }
+  .pf-care summary { min-height: 44px; }
+}
