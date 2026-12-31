@@ -688,7 +688,10 @@
   function shDims() {
     var f = $('#pdFoot'), avail = pd.clientHeight - (pdBar ? pdBar.offsetHeight : 0) - (tabsEl ? tabsEl.offsetHeight : 0) - (f ? f.offsetHeight : 0);
     var hd = shHd.offsetHeight || 24, top = Math.round(Math.min(340, avail * .58));
-    var half = Math.round(Math.max(SH_MIN, Math.min(top, avail + SH_OV - hd - scNeed())));
+    // dua baris pilihan (p.axes, EORDE): isinya tidak pernah muat satu layar ponsel, jadi jendela 3D dibuat cukup tinggi untuk melihat susunannya
+    // berganti; Susunan + Mesin tetap terlihat, warna dan Advance bergulir
+    var axes = !!((X().product ? X().product() : null) || {}).axes, min = axes ? Math.max(SH_MIN, Math.min(212, avail * .4)) : SH_MIN;
+    var half = Math.round(Math.max(min, Math.min(top, avail + SH_OV - hd - scNeed())));
     return [Math.max(half, Math.round(avail + SH_OV - hd)), half, SH_OV];
   }
   function shAria() {

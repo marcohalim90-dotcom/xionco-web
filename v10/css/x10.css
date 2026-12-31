@@ -108,6 +108,7 @@ html[data-theme="light"] { --t-d: #1c1814; --t-d2: #4e453b; --t-d3: #5c5247; --g
 /* kotak warna/varian: jumlah kolom mengikuti lebar panel (3 kolom bila tiap kotak ≥ 96 px, selain itu 2), jadi nama satu kata
    seperti GRAPHITE tidak terpotong saat panel menyempit. Ukuran huruf tetap. */
 .og--v { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.og--v.og--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* EORDE: 8 susunan = 2 baris, bukan 3 */
 /* nama bahan terpilih di samping judul "Colour & material" tidak dipotong (…): turun ke baris berikutnya bila panel sempit */
 .og__h b { white-space: normal; overflow: visible; text-overflow: clip; }
 /* harga kartu Koleksi: angka tidak dipecah ("IDR" / "3.978.000"); harga coret turun ke baris kedua bila kartu sempit */
@@ -923,7 +924,7 @@ html:not(.x-czm) #czFoot .xcz-pdf, html.x-czm:not(.x-czlast) #czFoot .xcz-pdf { 
 html[data-theme="light"] .og--v .cz-o.is-on:has(> .cz-o__c) { background: rgba(255, 253, 248, .95); }
 html[data-theme="light"] .og--v .cz-o.is-on:has(> .cz-o__c) .cz-o__c { box-shadow: 0 0 0 2px rgba(255, 253, 248, .95), 0 0 0 3px var(--gold-hi); }
 /* 6b. pilihan bahan ponsel (GPT B.5): dua kolom 320–359 px, tiga kolom 360 px ke atas, tiap pilihan ≥ 44 px */
-@media (max-width: 760px) { html.x-pdm .og--v { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.x-pdm .og--v > * { min-height: 44px; } }
+@media (max-width: 760px) { html.x-pdm .og--v { grid-template-columns: repeat(3, minmax(0, 1fr)); } html.x-pdm .og--v > * { min-height: 44px; } html.x-pdm .og--v.og--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 359.98px) {
   html.x-pdm .og--v { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html.x-pdm #pdPSel > .xqty, html.x-pdm #pdPSel > #pdActs { grid-column: 1 / -1; }   /* Jumlah dan Advance tidak muat sebaris: bertumpuk */

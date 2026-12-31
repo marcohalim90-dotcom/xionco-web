@@ -45,6 +45,7 @@
     'Akun Anda': 'Your account', 'Pesanan dan permintaan custom Anda di perangkat ini.': 'Your orders and custom requests on this device.',
     // rincian panggung
     'Harga': 'Price', 'Dimensi': 'Dimensions', 'Material': 'Material', 'Estimasi': 'Estimate', 'Penawaran': 'Quote', 'Rancang': 'Design',
+    'Susunan': 'Layout', 'Mesin': 'Motor', 'Tanpa Mesin': 'No motor', '1 Mesin': '1 motor', '2 Mesin': '2 motors',
     'Varian': 'Variant', 'Laci': 'Drawers', 'Tanpa Laci': 'Without drawers', 'Kategori': 'Category', 'Terjual': 'Sold', 'Garansi': 'Warranty', '3 tahun': '3 years', 'Kirim': 'Delivery',
     '1–3 hari kerja': '1–3 working days', 'Mulai': 'From', 'mulai': 'from', 'hemat': 'save', 'Hemat': 'Save', 'Beli': 'Buy', 'Tanya': 'Ask',
     'Tanya harga': 'Ask price', 'Melalui penawaran': 'On request', 'Foto menyusul': 'Photo coming soon',

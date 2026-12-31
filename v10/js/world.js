@@ -726,7 +726,7 @@
     m.traverse(function (o) {
       var d = o.userData && o.userData.xc_motion; if (!d) return;
       var p0 = o.position.clone(), r0 = o.rotation.clone(), ax = d.axis || 'x';
-      var mo = { id: 'gm-' + d.id, raw: d.id, kind: d.amt ? 'rot' : 'slide', t: 0, to: 0, dur: d.dur, group: d.group, order: d.order, excl: d.excl, needs: d.needs, apply: function (v) { if (d.wait || d.until) v = Math.max(0, Math.min(1, (v - (d.wait || 0)) / ((d.until || 1) - (d.wait || 0)))); var vr = v; if (d.seq === 'move-rot') { vr = Math.max(0, v * 2 - 1); v = Math.min(1, v * 2); }   /* seq: geser dulu, baru putar (sandaran sofa bed diangkat lalu direbahkan) */ if (d.move) o.position.set(p0.x + d.move[0] * v, p0.y + d.move[1] * v, p0.z + d.move[2] * v); if (d.amt) o.rotation[ax] = r0[ax] + d.amt * vr; } };   // putar dan/atau geser
+      var mo = { id: 'gm-' + d.id, raw: d.id, kind: d.amt ? 'rot' : 'slide', t: 0, to: 0, dur: d.dur, group: d.group, order: d.order, excl: d.excl, needs: d.needs, open: !!d.open, apply: function (v) { if (d.wait || d.until) v = Math.max(0, Math.min(1, (v - (d.wait || 0)) / ((d.until || 1) - (d.wait || 0)))); var vr = v; if (d.seq === 'move-rot') { vr = Math.max(0, v * 2 - 1); v = Math.min(1, v * 2); }   /* seq: geser dulu, baru putar (sandaran sofa bed diangkat lalu direbahkan) */ if (d.move) o.position.set(p0.x + d.move[0] * v, p0.y + d.move[1] * v, p0.z + d.move[2] * v); if (d.amt) o.rotation[ax] = r0[ax] + d.amt * vr; } };   // putar dan/atau geser
       o.traverse(function (q) { q.userData.motion = mo; }); mov.push(mo);
     });
     return mov;
@@ -751,6 +751,8 @@
         if (!mt || !('envMapIntensity' in mt) || list.indexOf(mt) >= 0) return;
         // pantulan lingkungan disamakan dengan CUBIX (kain .5, logam 1.1) — nilai bawaan GLB (1) membuat kain gelap tampak abu-abu
         if (mt.userData.env0 == null) mt.userData.env0 = mt.metalness > .5 ? 1.1 : .5;
+        if (p.fabSkin) mt.userData.fabSkin = true;   // EORDE: model berpelapis kulit, pilihan warna kain memakai permukaan kain (skinMat)
+        if (p.keepMat && mt.name === p.keepMat) mt.userData.role = 'baked';   // ASTRAL: piping tetap putih di semua warna
         // beludru (KYRIOS velvet): GLB roughness .55 → pantulan mengilap seperti kulit, pita terang per alur. Nilai skill
         // xionco-furniture-3d: velvet rough .7–.9, sheen .8–1; warna kilau mengikuti varian (applyWB)
         if (mt.isMeshPhysicalMaterial && /velvet/i.test(mt.name || '')) { mt.roughness = .82; mt.sheen = 1; mt.sheenRoughness = .5; mt.userData.velvet = true; }
@@ -763,6 +765,7 @@
     blob.rotation.x = -Math.PI / 2; blob.position.y = LIFT + .002; blob.scale.set(size.x * 1.12, size.z * 1.2, 1); blob.userData.noPick = blob.userData.blob = true;
     g.add(blob);
     g.userData = { bounds: { w: size.x, h: size.y, d: size.z }, spin: spin, mats: list, unit: s, model: m };
+    if (p.view) { g.userData.bounds.yaw = p.view[0]; g.userData.bounds.pitch = p.view[1]; g.userData.bounds.far = 30; }   // sudut pandang bawaan per susunan (EORDE)
     if (mov.length) g.userData.built = { motions: mov };
     applyWB(g);
     list.forEach(function (mt) { woodMat(mt); });   // kayu koleksi berlabel → pengaturan global
@@ -879,7 +882,7 @@
     if (RS.g) RS.g.visible = RS.on && kind === 'room';
     L.key.angle = kind === 'room' ? 1.05 : .5;
     humanPlace();
-    var fog = kind === 'map' ? [34, 90] : kind === 'room' ? [30, 110] : [16, 46];   // ruangan bisa dilihat dari jauh (panel + kotak lebar)
+    var fog = kind === 'map' ? [34, 90] : kind === 'room' ? [30, 110] : obj.userData.bounds && obj.userData.bounds.far && W / H < .9 ? [32, 110] : [16, 46];   // ruangan bisa dilihat dari jauh (panel + kotak lebar)
     tw(scene.fog, { near: fog[0], far: fog[1], duration: 1.4, ease: 'power2.inOut' });
     frameItem(obj.userData.bounds, 1.6);
   }
@@ -1114,7 +1117,7 @@
   }
   function wbLight(mt) {   // pasang sekali; kekuatan per material (xcWbK) diisi tiap frame di loop
     if (!mt || mt.__xcU || !mt.isMeshStandardMaterial || mt.userData.xc_wood) return;   // bukan di userData: material.clone() menyalin userData (JSON), bukan onBeforeCompile
-    var U = mt.__xcU = { value: 0 }, ob = mt.onBeforeCompile, key0 = mt.customProgramCacheKey !== T.Material.prototype.customProgramCacheKey ? mt.customProgramCacheKey() : ob.toString();
+    var U = mt.__xcU = { value: wbOk(mt) ? WBL.k : 0 }, ob = mt.onBeforeCompile, key0 = mt.customProgramCacheKey !== T.Material.prototype.customProgramCacheKey ? mt.customProgramCacheKey() : ob.toString();
     mt.onBeforeCompile = function (sh, r) {
       if (ob) ob.call(this, sh, r);
       sh.uniforms.xcWbK = U; sh.uniforms.xcWbDif = WBL.dif; sh.uniforms.xcWbSpec = WBL.spec; sh.uniforms.xcWbMet = WBL.met;
@@ -1159,12 +1162,25 @@
   }
   /* pelapis kain ↔ kulit mengikuti varian (Faux leather / Elite Faux leather = kulit; Fabric / Elite Fabric = kain):
      kulit = warna rata varian + butir kulit (normal & rough pustaka leather-faux) + kilau semi-doff; kain = tekstur kain asli */
-  function skinMat(mt, kind) {
+  /* dua permukaan tambahan (31 Des): 'plain' = kain polos tanpa anyaman terlihat (ASTRAL bawaan); 'woven' = kain anyaman di atas model
+     berpelapis kulit (EORDE: warna Vienna / Elite Fabric dulu tetap berbutir kulit). Keduanya warna rata varian. */
+  var SKIN2 = { plain: ['x-kain-bi-stretch', .3, .9], woven: ['fabric-woven', .85, .94] };
+  function skinTex(t, k) { var c = t.clone(); c.repeat.multiplyScalar(k); c.needsUpdate = true; return c; }
+  function skinMat(mt, kind, hexStr) {
     var u = mt.userData, leather = kind === 'leather';
     if (!u.skin0) u.skin0 = { normal: mt.normalMap, ns: mt.normalScale ? mt.normalScale.clone() : null, rmap: mt.roughnessMap, rough: mt.roughness, sheen: mt.sheen, env: u.env0 };
-    if (leather === !!u.leather) return;
-    u.leather = leather;
+    var two = leather || !hexStr ? '' : kind === 'plain' ? 'plain' : u.fabSkin ? 'woven' : '';
+    if (leather === !!u.leather && two === (u.skin2 || '')) return;
+    u.leather = leather; u.skin2 = two;
     var s = u.skin0;
+    if (two) {
+      var K = SKIN2[two]; mt.map = null; mt.normalMap = null; mt.roughnessMap = null; mt.roughness = K[2]; if (mt.sheen != null && s.sheen != null) mt.sheen = s.sheen; u.env0 = .4; mt.needsUpdate = true;
+      if (window.XTEX && XTEX.ok) XTEX.load(K[0]).then(function (t) {
+        if (u.skin2 !== two || !t.normalMap) return;
+        mt.normalMap = skinTex(t.normalMap, u.uvs || 1); if (mt.normalScale) mt.normalScale.set(K[1], K[1]); mt.needsUpdate = true;
+      }, function () {});
+      return;
+    }
     if (!leather) {
       mt.normalMap = s.normal; if (s.ns) mt.normalScale.copy(s.ns); mt.roughnessMap = s.rmap; mt.roughness = s.rough;
       if (s.sheen != null) mt.sheen = s.sheen; u.env0 = s.env; mt.needsUpdate = true; return;
@@ -1178,15 +1194,17 @@
       mt.needsUpdate = true;
     }, function () {});
   }
+  function threadHex(h) { return '#' + new T.Color(h).lerp(new T.Color(1, 1, 1), .24).getHexString(); }   // EORDE (video MBtech): benang lebih terang dari kulitnya
   function tintModel(obj, hexStr, dur, pilHex, kind) {   // pilHex: warna bantal (material extras part 'pillow', CUBIX) — kosong = sama dengan kain; kind: 'leather' | 'fabric'
     if (!obj || !obj.userData.mats) return;
     var roles = obj.userData.mats.some(function (mt) { return mt.userData.role; });
     obj.userData.mats.forEach(function (mt) {
       if (!mt.userData.col0) mt.userData.col0 = mt.color.clone();
       if (roles ? mt.userData.role !== 'fabric' : (mt.metalness > .5 || !mt.map && !mt.userData.map0)) return;   // model SKP: hanya kain (extras role); lainnya: logam tidak diwarnai
+      if (mt.userData.part === 'thread') { mt.userData.tint = hexStr ? threadHex(hexStr) : null; mt.userData.tintTex = false; return; }   // benang jahit: warna kain/kulit, sedikit lebih terang
       if (!mt.userData.map0 && mt.map) mt.userData.map0 = mt.map;
-      skinMat(mt, kind === 'leather' && hexStr ? 'leather' : 'fabric');
-      if (mt.userData.leather) { mt.userData.tint = (mt.userData.part === 'pillow' && pilHex) || hexStr; mt.userData.tintTex = false; return; }   // kulit: warna rata
+      skinMat(mt, kind === 'leather' && hexStr ? 'leather' : kind === 'plain' ? 'plain' : 'fabric', hexStr);
+      if (mt.userData.leather || mt.userData.skin2) { mt.userData.tint = (mt.userData.part === 'pillow' && pilHex) || hexStr; mt.userData.tintTex = false; return; }   // kulit: warna rata
       var tex = !!(mt.map || mt.userData.map0), hx = mt.userData.part === 'pillow' && pilHex ? pilHex : hexStr;
       mt.userData.tint = hx || null; mt.userData.tintTex = tex;
       if (!tex) return;
@@ -1275,7 +1293,7 @@
       var ea = ext(all, ty, dist); if (!ea) break;
       ty += (ea.y1 + ea.y0) / 2 / ppx * dist;
     }
-    return { dist: clamp(dist, .6, 16), ty: ty };
+    return { dist: clamp(dist, .6, b.far || 16), ty: ty };   // b.far: sofa sectional 4,7 m di jendela ponsel butuh jarak > 16
   }
   // CZ-G1: tone mapping panggung Customize ('neutral' | 'aces') + faktor paparan Neutral (ACES r147 sudah mengali 1/0,6 di dalam)
   var TONE = { custom: 'aces', k: 1.2 };   // diukur 25 Okt: ACES + WB penuh paling dekat ke swatch (Neutral tidak lebih akurat & membuat latar jingga)
@@ -1658,6 +1676,7 @@
     if (item && item.userData.built && item.userData.built.motions) item.userData.built.motions.forEach(function (m) {
       if (m.lin == null) m.lin = m.t;
       if (Math.abs(m.to - m.lin) < .0005) return;
+      if (m.open && MPH.tl) return;   // susunan masih berganti (morph): kursi bermesin membuka sesudahnya
       if (m.hold > 0) { m.hold -= dt; return; }   // giliran: Animate menjalankan bagian satu per satu (lihat XW.animate)
       var kk = m.k || 1;
       m.lin = m.to > m.lin ? Math.min(m.to, m.lin + dt / ((m.dur || .75) * kk)) : Math.max(m.to, m.lin - dt / ((m.dur ? m.dur * .87 : .65) * kk));   // dur: gerakan bertahap (sofa bed) lebih lama; k: tempo masing-masing
@@ -2539,6 +2558,21 @@
     g.userData.dispose();
     return true;
   }
+  /* extras xc_motion.open (kursi bermesin EORDE): tampil tertutup lalu membuka sendiri, satu kursi per giliran kiri -> kanan, supaya
+     "1 Mesin" / "2 Mesin" langsung terlihat bedanya (foto toko 01-02: injakan kaki keluar). Ganti susunan: kursi yang sama meneruskan
+     keadaannya (yang ditutup pembeli tetap tertutup). Ketuk kursi / Animate menutup dan membuka seperti bagian bergerak lain. */
+  function openStart(g, prev, t0) {
+    var ms = (g.userData.built && g.userData.built.motions || []).filter(function (m) { return m.open; }); if (!ms.length) return;
+    var old = prev && prev.userData.pid === g.userData.pid && prev.userData.built && prev.userData.built.motions || [], gs = [];
+    ms.forEach(function (m) { if (gs.indexOf(m.group) < 0) gs.push(m.group); }); gs.sort();
+    var isNew = gs.filter(function (k) { return !old.some(function (o) { return o.group === k; }); });
+    ms.forEach(function (m) {
+      var o = old.filter(function (q) { return q.raw === m.raw; })[0];
+      if (o) { m.to = o.to; m.t = m.lin = o.lin == null ? o.t : o.lin; m.hold = Math.max(0, o.hold || 0); m.apply(ease(m.lin)); return; }
+      if (XW.reduced) { m.to = m.t = m.lin = 1; m.apply(1); return; }
+      m.to = 1; m.hold = t0 + isNew.indexOf(m.group) * mdur(m) * .42;
+    });
+  }
   XW.showModel = function (p, url, photo, hexStr, kind, show) {   // show { all: [nama bagian], on: [yang tampil] } — set ROULED (vshow)
     var my = ++req, prev = item;
     return getModel(url).then(function (s) {
@@ -2548,6 +2582,8 @@
       setupMirrors(g);
       stageLamp(g, p); stageWallDecor(g, p);
       tintModel(g, hexStr, 0, undefined, kind);
+      var same = prev && prev === item && prev.userData.pid === p.id;
+      openStart(g, same ? prev : null, same ? .1 : 1.7);
       if (!show && morphVariant(prev, g, p)) return;   // C113: varian produk yang sama → berganti di tempat
       g.visible = false; scene.add(g);
       present('model', g);
@@ -3708,7 +3744,7 @@
       var g0 = new T.Group(); g0.add(b.group); g0.userData.dispose = b.dispose;
       return Promise.resolve(g0);
     }
-    if (e.kind === 'model') return getModel(e.url).then(function (s) { var g = makeModel(s, e.p || {}); if (e.ai) g.traverse(function (m) { if (m.isMesh && m.material) m.material.side = T.DoubleSide; });   /* model AI: normal kadang terbalik */ if (e.flip) g.scale.x = -1; if (e.hex) tintModel(g, e.hex, 0); return g; });
+    if (e.kind === 'model') return getModel(e.url).then(function (s) { var g = makeModel(s, e.p || {}); if (e.ai) g.traverse(function (m) { if (m.isMesh && m.material) m.material.side = T.DoubleSide; });   /* model AI: normal kadang terbalik */ if (e.flip) g.scale.x = -1; if (e.hex) tintModel(g, e.hex, 0, undefined, e.skin); return g; });
     if (e.kind === 'acc') { var ap = accPiece(e.k); return ap.userData.ready.then(function () { return ap; }); }
     if (e.kind === 'photo') return getRaw(e.url).then(function (r) { var s = photoSize(r); return makeBillboard(r.tex, s[0], s[1], true); });
     return Promise.resolve(null);

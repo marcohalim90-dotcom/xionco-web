@@ -158,12 +158,32 @@
     return list.map(function (p) { return p && V10_FIX[p.id] && !p._v10 ? V10_FIX[p.id](p) : p; })
       .filter(Boolean).map(function (p) { if (V10_FIX[p.id]) p._v10 = 1; return p; });
   }
+  /* EORDE Sectional (pemilik, 31 Des: "kalau aku ganti variant, kenapa ga berubah 3dnya?"): 24 varian toko = 8 susunan x 0 / 1 / 2 mesin,
+     dulu semuanya memakai satu model 5 seater. Sekarang tiap varian punya model sendiri (tools/glb/build/eorde-sectional.py, susunan dari foto
+     tampak atas 06-29), ukuran luar dari modul resmi (77 / 96 / sudut 120, dalam 100, tinggi 80; chaise 205), dan sudut pandang sendiri
+     (susunan U dilihat lebih dari depan). Pilihannya dua baris (Susunan, Mesin), tidak lagi 24 kotak yang 18-nya tersembunyi di Advance.
+     Jenis dan deskripsi lama ("dua dudukan elektrik dan meja tersembunyi") tidak sesuai isi toko. Harga tidak diubah. */
+  function eordeVariants(p) {
+    var S = { '5': [293, 293], '6': [370, 293], '7a': [370, 370], '7b': [447, 293], '7c': [370, 370], '7d': [370, 370], '8': [394, 293], '9': [471, 293] };
+    p.vmodels = {}; p.vview = {}; p.vdims = {};
+    (p.variants || []).forEach(function (v) {
+      var m = /^((\d) Seater(?: Type ([A-D]))?) (Tanpa|1|2) Mesin$/i.exec(v.label), k = m && m[2] + (m[3] || '').toLowerCase(); if (!m || !S[k]) return;
+      v.ax = [m[1], m[4] + ' Mesin'];
+      p.vmodels[v.label] = 'assets/items/eorde/model-' + k + '-' + (+m[4] || 0) + '.glb';
+      p.vview[v.label] = /^[89]$/.test(k) ? [.2, .5] : [.5, .36];
+      p.vdims[v.label] = S[k].concat(80);
+    });
+    p.axes = ['Susunan', 'Mesin']; p.sTitle = 'Warna & material'; p.fabSkin = true;
+    p.model = 'assets/items/eorde/model-5-0.glb'; p.type = 'Sofa · 5–9 seater';
+    p.desc = 'Sofa sectional modular, 5 sampai 9 dudukan dalam delapan susunan. Tersedia tanpa mesin, dengan 1 mesin, atau 2 mesin recliner elektrik.';
+  }
   function normCatalog(list) {
     list = poelMerge(v10Fix(list));
     list.forEach(function (p) {
       if (!p || p._norm) return; p._norm = 1;
       (p.variants || []).forEach(function (v) { [v].concat(v.subs || []).forEach(function (x) { if (x && x.hex && /mid ?grey/i.test(x.label + ' ' + (x.fabric || ''))) x.hex = darker(x.hex, .8); }); });
       if (p.id === 'geom' && !p._geom) geomVariants(p);
+      if (p.id === 'eorde') eordeVariants(p);
       if (p.id === 'ramen-bowl-each') { p.vmodels = p.vmodels || {}; p.vmodels.Wave = 'assets/items/ramen-bowl-each/model-wave.glb'; }   // C114: motif ombak
       if (p.id === 'kyoukai') { p.vmodels = p.vmodels || {}; p.vmodels['End Panel SK240'] = 'assets/items/kyoukai/model-end-panel-sk240.glb'; p.morphSlow = 1.6; }   // C114: bilah penutup pola
       if (!isLamp(p)) return;
@@ -649,7 +669,7 @@
   function stageShow(p) {
     if (p.id === KIT_ID && XW.showKit) { var kp = kitParts(p); furniture.mdl = 'kit'; if (kp.length) XW.showKit(p, kp); else XW.showProduct(p, src(p.img, 1024), src(p.img, 1024)); return; }   // C77: rel + soket sesuai pilihan (Off tanpa soket: foto produk)
     var s = selOf(p), c = cur(p, s), photo = src(s.touched ? c.img : p.img, 1024);
-    var mdl = stageModelOf(p, c); furniture.mdl = mdl;
+    var mdl = stageModelOf(p, c); furniture.mdl = mdl; if (p.vview) p.view = p.vview[c.v && c.v.label] || null;
     if (mdl) { var pr = XW.showModel(p, src(mdl), photo, c.hex, skinOf(c), showOf(p, c));if (pr && pr.then) pr.then(function () { cbxTint(p); var pt = partOf(p, c); if (pt && XW.setPart) XW.setPart(src(pt), false); if (pcFor(p)) { if (!pcz.w0) pcInit(p); else pcApply(); } }); }
     else XW.showProduct(p, photo, src(p.img, 1024));
   }
@@ -1234,6 +1254,20 @@
     for (i = 0; i < n; i++) parts.push({ sock: i < k.eu ? 'eu' : 'usb', url: src(base.slice(3) + 'model-pws-' + (i < k.eu ? 'eu' : 'usb') + '.glb'), pos: k.rail ? [-L / 2 + L * (i + .5) / n, .022, 0] : [(i - (n - 1) / 2) * .09, 0, 0] });
     return parts;
   }
+  /* p.axes: varian = gabungan dua pilihan (EORDE: Susunan x Mesin) -> satu baris per pilihan; mengganti yang satu mempertahankan yang lain.
+     Selisih harga di kotak terpilih: susunan dihitung tanpa mesin, mesin dihitung terhadap susunan yang sama. */
+  function axesHtml(p, vs, s, pOf, pMin) {
+    var on = vs[s.v] && vs[s.v].ax || vs[0].ax, none = vs[0].ax[1];
+    var at = function (a, b) { for (var i = 0; i < vs.length; i++) if (vs[i].ax && vs[i].ax[0] === a && vs[i].ax[1] === b) return i; return -1; };
+    return p.axes.map(function (title, k) {
+      var seen = [], base = pOf(at(on[0], none)), d = k ? pOf(s.v) - base : base - pMin;
+      vs.forEach(function (v) { if (v.ax && seen.indexOf(v.ax[k]) < 0) seen.push(v.ax[k]); });
+      return '<p class="og__h' + (k ? ' og__h--sub' : '') + '"><span>' + T(title) + '</span><b>' + esc(T(on[k])) + '</b></p><div class="og og--v' + (seen.length > 6 ? ' og--4' : '') + '">' + seen.map(function (x) {
+        var sel = x === on[k], i = k ? at(on[0], x) : at(x, on[1]);
+        return i < 0 ? '' : '<button type="button" class="cz-o' + (sel ? ' is-on' : '') + '" aria-pressed="' + sel + '" data-v="' + i + '" title="' + esc(T(x)) + '">' + vName(T(x).replace(' Seater Type ', ' Type '), sel && d > 0 ? '+Rp ' + short(d) : '') + '</button>';
+      }).join('') + '</div>';
+    }).join('');
+  }
   function renderVariants(p) {
     if (p.id === KIT_ID) { renderKit(p); return; }
     var vs = p.variants || [], s = selOf(p), c = cur(p, s);
@@ -1285,12 +1319,12 @@
     };
     var vt = T(p.vTitle || (vs[0].group ? 'Warna & material' : 'Varian'));
     var tg = vToggle(vs), tgOn = tg && s.v === tg.on, tgD = tg ? pOf(tg.on) - pOf(tg.off) : 0;
-    box.innerHTML = '<p class="og__h"><span>' + vt + '</span><b>' + (c.v ? (tg ? esc(T(c.v.label)) : hd(c.v, selD)) : '') + '</b></p>' + (tg
+    box.innerHTML = p.axes ? axesHtml(p, vs, s, pOf, pMin) : '<p class="og__h"><span>' + vt + '</span><b>' + (c.v ? (tg ? esc(T(c.v.label)) : hd(c.v, selD)) : '') + '</b></p>' + (tg
       ? '<div class="og og--v"><button type="button" class="cz-o' + (tgOn ? ' is-on' : '') + '" role="checkbox" aria-checked="' + !!tgOn + '" data-v="' + (tgOn ? tg.off : tg.on) + '"><i class="cz-o__k cz-o__k--chk"><svg aria-hidden="true"><use href="#i-check"/></svg></i>' + vName(T(vs[tg.on].label), tgD > 0 ? '+Rp ' + short(tgD) : '') + '</button></div>'
       : list(false));
     var advG = groups.filter(function (gg) { return gg.i.some(function (i) { return shown.indexOf(i) < 0; }); }), advAllElite = advG.every(function (gg) { return isElite(gg.g); });
     rest = advG.reduce(function (a, gg) { return a + gg.i.length; }, 0);   // angka judul = jumlah kotak yang benar-benar tampil di Advance (dulu 29, isinya 32)
-    $('#pdAdvVar').innerHTML = rest > 0 ? '<p class="og__h adv__h"><span>' + T(advAllElite ? 'Elite Color' : 'Semua varian') + ' · ' + rest + '</span><b>' + (c.v && isElite(c.v.group) ? hd(c.v, selD) : '') + '</b></p>' + list(true) : '';
+    $('#pdAdvVar').innerHTML = rest > 0 && !p.axes ? '<p class="og__h adv__h"><span>' + T(advAllElite ? 'Elite Color' : 'Semua varian') + ' · ' + rest + '</span><b>' + (c.v && isElite(c.v.group) ? hd(c.v, selD) : '') + '</b></p>' + list(true) : '';
     czRvIn = fill.length ? groups.filter(function (gg) { return isElite(gg.g); }).reduce(function (a, gg) { return a.concat(gg.i.map(function (i) { return (/^[A-Z]{1,3}\d{1,3}[A-Z]?\s+(.+)$/.exec(vs[i].label || '') || [0, vs[i].label])[1]; })); }, []) : null;
     czReserve();
     cbxPilRender(p);
@@ -1308,9 +1342,15 @@
      data/specs.json (tools/spec/fill.js + Developer Settings › Ukuran & material): baris ukuran per produk/varian,
      material, detail ukuran, overview (cerita produk), isi paket, perawatan. Dimuat saat halaman produk pertama dibuka. */
   var SPECS = null, specsP = null, pdTab = 'ov', pdMore = false;
+  // v10: ukuran luar per susunan (p.vdims, EORDE) masuk ke baris ukuran variannya; data bersama tidak diubah
+  function specFix(it) {
+    var p = byId.eorde, sp = it.eorde; if (!p || !p.vdims || !sp || !sp.rows) return it;
+    sp.rows.forEach(function (r, i) { var d = p.vdims[r.k]; if (d && !r.w) { r.w = d[0]; r.d = d[1]; r.h = d[2]; } if (!i) r.other = String(r.other || '').replace('Tinggi Dudukan', 'Ketinggian Dudukan'); });
+    return it;
+  }
   function loadSpecs() {
     if (specsP) return specsP;
-    specsP = fetch('../data/specs.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { SPECS = j.items || {}; }, function () { SPECS = {}; })
+    specsP = fetch('../data/specs.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { SPECS = specFix(j.items || {}); }, function () { SPECS = {}; })
       .then(function () { var p = kList[kI]; if (p && pd.classList.contains('is-on')) renderInfo(p, pcCur(p, cur(p)), false); });
     return specsP;
   }
@@ -1334,6 +1374,7 @@
     var picked = [c.v && c.v.label, c.sub && c.sub.label].filter(Boolean);
     var main = rows.filter(function (r) { return picked.indexOf(r.k) >= 0; })[0] || rows.filter(function (r) { return r.k === 'Utama'; })[0] || rows[0];
     var base = (sp.rows || [])[0] || {};
+    if (p.vdims) rows = main ? [main] : [];   // 24 varian: hanya ukuran susunan terpilih
     if (anim) { pdTab = isX3() ? 'ov' : 'sel'; pdMore = false; }   // v10 ≥ 1200 px: Selection pindah ke kotak kanan, panel kiri mulai di Overview
     // Overview: ringkas (dimensi · material · garansi · kirim) + cerita produk + isi paket
     var ez = etaInfo(), kv = [[T('Garansi'), warTxt(warKind(p))]];
@@ -1341,7 +1382,7 @@
     // no. 227: retur disetujui setelah barang kembali & diperiksa; no. 228: hanya warna standar, warna advance tidak bisa diretur
     var hasAdv = (p.variants || []).some(advV);
     kv.push([T('Pengembalian'), advV(c.v) ? T('Warna advance dibuat khusus, tidak bisa diretur') : hasAdv ? T('Retur 5 hari untuk warna standar, setelah barang diperiksa') : T('Retur 5 hari, setelah barang diperiksa')]);
-    if (c.v && c.v.fabric) kv.unshift([T('Material'), c.v.fabric]); else if (base.uph || base.frame) kv.unshift([T('Material'), String(base.uph || base.frame).split(' · ')[0]]);
+    if (c.v && c.v.fabric) kv.unshift([T('Material'), T(c.v.fabric)]); else if (p.vdims && c.sub && c.sub.fabric) kv.unshift([T('Material'), c.sub.fabric]); else if (base.uph || base.frame) kv.unshift([T('Material'), String(base.uph || base.frame).split(' · ')[0]]);
     if (main) kv.unshift([T('Dimensi'), dimTxt(main)]); else if (p.dims) kv.unshift([T('Dimensi'), p.dims]);
     $('#pdSpec').innerHTML = kv.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + (r[0] === T('Pengembalian') ? ' · <a href="#/info/pengembalian">' + T('Rincian') + '</a>' : '') + '</dd>'; }).join('') +
       (p.id === 'cubix' ? '<dt>Customize</dt><dd><a href="#/customize" data-go="customize">' + T('Rancang komposisi Anda →') + '</a></dd>' : '');
@@ -1353,7 +1394,7 @@
     // Specification: Measurements · Materials · Manuals · Description (bagian kosong disembunyikan)
     var acc = function (id, title, body, open) { return body ? '<details class="acc" data-acc="' + id + '"' + (open ? ' open' : '') + '><summary>' + T(title) + '<svg><use href="#i-arrow"/></svg></summary><div class="acc__b">' + body + '</div></details>' : ''; };
     var extras = String(base.other || '').split(' · ').filter(function (x) { return x && !/^ukuran /i.test(x); });
-    var meas = rows.length ? '<dl class="kv kv--dim">' + rows.map(function (r) { return '<dt' + (r === main ? ' class="is-on"' : '') + '>' + esc(r.k === 'Utama' ? (rows.length > 1 ? ((String(r.other || '').match(/ukuran ([^·]+)/) || [])[1] || T('Standar')).trim() : T('Ukuran keseluruhan')) : r.k) + '</dt><dd' + (r === main ? ' class="is-on"' : '') + '>' + esc(dimTxt(r)) + '</dd>'; }).join('') + '</dl>' +
+    var meas = rows.length ? '<dl class="kv kv--dim">' + rows.map(function (r) { return '<dt' + (r === main ? ' class="is-on"' : '') + '>' + esc(r.k === 'Utama' || p.vdims ? (rows.length > 1 ? ((String(r.other || '').match(/ukuran ([^·]+)/) || [])[1] || T('Standar')).trim() : T('Ukuran keseluruhan')) : r.k) + '</dt><dd' + (r === main ? ' class="is-on"' : '') + '>' + esc(dimTxt(r)) + '</dd>'; }).join('') + '</dl>' +
       '<p class="acc__n">' + T('P × L × T (panjang × lebar/dalam × tinggi)') + '</p>' : (p.dims ? '<dl class="kv kv--dim"><dt>' + T('Ukuran keseluruhan') + '</dt><dd>' + esc(p.dims) + '</dd></dl>' : '');
     if (extras.length) meas += '<ul class="acc__l">' + extras.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     var mats = MATL.filter(function (m) { return base[m[0]]; }).map(function (m) { return '<dt>' + T(m[1]) + '</dt><dd>' + esc(base[m[0]]) + '</dd>'; }).join('');
